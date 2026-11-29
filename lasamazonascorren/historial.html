@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis carreras · Las Amazonas Corren</title>
+<meta name="description" content="Tus carreras guardadas en este dispositivo: recorrido, desnivel, ritmo y exportación GPX para Strava.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<meta name="theme-color" content="#5a2c17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="history">
+<header class="h-top">
+  <div class="in">
+    <a class="brand" href="index.html"><img src="img/logo.png" alt=""><span>Las Amazonas Corren</span></a>
+    <div class="sp"></div>
+    <label class="btn btn-ghost" for="importFile" title="Importar un archivo GPX">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Importar GPX
+    </label>
+    <input type="file" id="importFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden>
+    <a class="btn btn-primary" href="correr.html">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>Correr
+    </a>
+  </div>
+</header>
+<div id="view"></div>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="js/common.js"></script>
+<script src="js/history.js"></script>
+</body>
+</html>

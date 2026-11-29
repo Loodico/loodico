@@ -1,0 +1,341 @@
+/* Las Amazonas Corren · utilidades compartidas: almacenamiento local, cálculos y GPX.
+   Todo se guarda en este dispositivo (IndexedDB). Nada se envía a ningún servidor. */
+(function (global) {
+  'use strict';
+
+  /* ---------- IndexedDB ---------- */
+  var dbPromise = null;
+  function openDB() {
+    if (!dbPromise) {
+      dbPromise = new Promise(function (resolve, reject) {
+        var req = indexedDB.open('amazonas-corren', 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains('runs')) db.createObjectStore('runs', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+    return dbPromise;
+  }
+  function tx(store, mode, fn) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var t = db.transaction(store, mode);
+        var r = fn(t.objectStore(store));
+        t.oncomplete = function () { resolve(r && r.result); };
+        t.onerror = function () { reject(t.error); };
+        t.onabort = function () { reject(t.error); };
+      });
+    });
+  }
+  var Store = {
+    saveRun: function (run) { return tx('runs', 'readwrite', function (s) { return s.put(run); }); },
+    getRun: function (id) { return tx('runs', 'readonly', function (s) { return s.get(id); }); },
+    allRuns: function () {
+      return tx('runs', 'readonly', function (s) { return s.getAll(); }).then(function (list) {
+        return (list || []).sort(function (a, b) { return b.start - a.start; });
+      });
+    },
+    deleteRun: function (id) { return tx('runs', 'readwrite', function (s) { return s.delete(id); }); },
+    setState: function (k, v) { return tx('state', 'readwrite', function (s) { return s.put(v, k); }); },
+    getState: function (k) { return tx('state', 'readonly', function (s) { return s.get(k); }); },
+    delState: function (k) { return tx('state', 'readwrite', function (s) { return s.delete(k); }); }
+  };
+
+  /* ---------- Geometría y estadísticas ---------- */
+  var R = 6371008.8;
+  function hav(a, b) {
+    var toRad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * toRad, dLon = (b.lon - a.lon) * toRad;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * toRad) * Math.cos(b.lat * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+
+  var MOVING_SPEED = 0.5;   // m/s: por debajo se considera detenida
+  var ELE_STEP = 4;         // m: histéresis para el desnivel (el GPS es ruidoso)
+
+  /* Desnivel con suavizado + histéresis. Mismo método en vivo y en el resumen. */
+  function ElevationGain() { this.smooth = null; this.ref = null; this.gain = 0; this.loss = 0; }
+  ElevationGain.prototype.add = function (ele) {
+    if (ele == null || isNaN(ele)) return this.smooth;
+    this.smooth = this.smooth == null ? ele : this.smooth * 0.7 + ele * 0.3;
+    if (this.ref == null) { this.ref = this.smooth; return this.smooth; }
+    var diff = this.smooth - this.ref;
+    if (diff >= ELE_STEP) { this.gain += diff; this.ref = this.smooth; }
+    else if (diff <= -ELE_STEP) { this.loss -= diff; this.ref = this.smooth; }
+    return this.smooth;
+  };
+
+  /* Analiza una lista de puntos {lat,lon,ele,t,s}. s = número de tramo (cambia tras una pausa). */
+  function analyze(points, opts) {
+    opts = opts || {};
+    var out = { distance: 0, movingTime: 0, totalTime: 0, gain: 0, loss: 0, maxSpeed: 0,
+      eleMin: null, eleMax: null, profile: [], splits: [] };
+    if (!points || !points.length) return out;
+    var eg = new ElevationGain();
+    var dist = 0, mov = 0;
+    var cum = [];
+    var splitStartMov = 0, splitStartEle = null, nextKm = 1000, splitGain = new ElevationGain();
+    for (var i = 0; i < points.length; i++) {
+      var p = points[i];
+      if (i > 0) {
+        var q = points[i - 1];
+        if (p.s === q.s) {
+          var d = hav(q, p), dt = (p.t - q.t) / 1000;
+          if (dt > 0) {
+            dist += d;
+            if (d / dt >= MOVING_SPEED) mov += dt * 1000;
+          }
+        }
+      }
+      var se = eg.add(p.ele);
+      splitGain.add(p.ele);
+      if (se != null) {
+        if (out.eleMin == null || se < out.eleMin) out.eleMin = se;
+        if (out.eleMax == null || se > out.eleMax) out.eleMax = se;
+      }
+      cum.push({ d: dist, mt: mov, t: p.t });
+      out.profile.push({ d: dist, ele: se });
+      while (dist >= nextKm) {
+        out.splits.push({ km: nextKm / 1000, distance: 1000, time: mov - splitStartMov, gain: splitGain.gain });
+        splitStartMov = mov; nextKm += 1000; splitGain = new ElevationGain(); splitGain.add(p.ele);
+      }
+    }
+    var rest = dist - (nextKm - 1000);
+    if (rest > 50) out.splits.push({ km: dist / 1000, distance: rest, time: mov - splitStartMov, gain: splitGain.gain, partial: true });
+    // velocidad máxima: ventanas de >=10 s dentro del mismo tramo, para evitar picos del GPS
+    var j = 0;
+    for (var k = 1; k < cum.length; k++) {
+      while (j < k && (cum[k].t - cum[j].t > 30000 || points[j].s !== points[k].s)) j++;
+      var jj = j;
+      while (jj + 1 < k && cum[k].t - cum[jj + 1].t >= 10000) jj++;
+      var wdt = (cum[k].t - cum[jj].t) / 1000;
+      if (wdt >= 10 && points[jj].s === points[k].s) {
+        var v = (cum[k].d - cum[jj].d) / wdt;
+        if (v > out.maxSpeed && v < 12) out.maxSpeed = v;
+      }
+    }
+    out.distance = dist;
+    out.movingTime = mov;
+    out.totalTime = opts.end && opts.start ? opts.end - opts.start : points[points.length - 1].t - points[0].t;
+    out.gain = eg.gain; out.loss = eg.loss;
+    return out;
+  }
+
+  /* ---------- Formato ---------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtClock(ms, alwaysHours) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    if (h || alwaysHours) return pad(h) + ':' + pad(m) + ':' + pad(sec);
+    return m + ':' + pad(sec);
+  }
+  function fmtDuration(ms) {
+    var s = Math.round(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    if (h) return h + 'h ' + pad(m) + 'm';
+    return m + ':' + pad(sec);
+  }
+  function fmtNum(n, dec) { return n.toFixed(dec).replace('.', ','); }
+  function fmtKm(m, dec) { return fmtNum(m / 1000, dec == null ? 2 : dec); }
+  function fmtKmh(mps) { return fmtNum(mps * 3.6, 1); }
+  /* ritmo en min/km a partir de m/s */
+  function fmtPace(mps) {
+    if (!mps || mps < 0.3) return '–:––';
+    var spk = 1000 / mps;
+    if (spk >= 3600) return '–:––';
+    var m = Math.floor(spk / 60), s = Math.round(spk % 60);
+    if (s === 60) { m++; s = 0; }
+    return m + ':' + pad(s);
+  }
+  var MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  function fmtDate(ms) {
+    var d = new Date(ms);
+    return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() +
+      ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtDateShort(ms) {
+    var d = new Date(ms);
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function defaultName(ms) {
+    var h = new Date(ms).getHours();
+    if (h >= 5 && h < 12) return 'Carrera de mañana';
+    if (h >= 12 && h < 19) return 'Carrera de tarde';
+    return 'Carrera de noche';
+  }
+
+  /* ---------- GPX ---------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c];
+    });
+  }
+  function toGPX(run) {
+    var lines = [];
+    lines.push('<?xml version="1.0" encoding="UTF-8"?>');
+    lines.push('<gpx version="1.1" creator="Las Amazonas Corren" xmlns="http://www.topografix.com/GPX/1/1" ' +
+      'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ' +
+      'xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">');
+    lines.push(' <metadata><name>' + esc(run.name) + '</name><time>' + new Date(run.start).toISOString() + '</time></metadata>');
+    lines.push(' <trk>');
+    lines.push('  <name>' + esc(run.name) + '</name>');
+    lines.push('  <type>running</type>');
+    var seg = null;
+    run.points.forEach(function (p) {
+      if (p.s !== seg) {
+        if (seg !== null) lines.push('  </trkseg>');
+        lines.push('  <trkseg>');
+        seg = p.s;
+      }
+      var pt = '   <trkpt lat="' + p.lat.toFixed(7) + '" lon="' + p.lon.toFixed(7) + '">';
+      if (p.ele != null && !isNaN(p.ele)) pt += '<ele>' + p.ele.toFixed(1) + '</ele>';
+      pt += '<time>' + new Date(p.t).toISOString() + '</time></trkpt>';
+      lines.push(pt);
+    });
+    if (seg !== null) lines.push('  </trkseg>');
+    lines.push(' </trk>');
+    lines.push('</gpx>');
+    return lines.join('\n');
+  }
+
+  function parseGPX(text) {
+    var doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('El archivo no es un GPX válido.');
+    var pts = [];
+    var segs = doc.getElementsByTagName('trkseg');
+    var lists = segs.length ? Array.prototype.slice.call(segs) : [doc];
+    lists.forEach(function (seg, si) {
+      var nodes = seg.getElementsByTagName(segs.length ? 'trkpt' : 'rtept');
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        var timeEl = n.getElementsByTagName('time')[0];
+        var eleEl = n.getElementsByTagName('ele')[0];
+        var t = timeEl ? Date.parse(timeEl.textContent) : NaN;
+        pts.push({
+          lat: parseFloat(n.getAttribute('lat')), lon: parseFloat(n.getAttribute('lon')),
+          ele: eleEl ? parseFloat(eleEl.textContent) : null, t: t, s: si
+        });
+      }
+    });
+    pts = pts.filter(function (p) { return !isNaN(p.lat) && !isNaN(p.lon); });
+    if (pts.length < 2) throw new Error('El GPX no tiene suficientes puntos.');
+    if (pts.some(function (p) { return isNaN(p.t); })) throw new Error('El GPX no tiene horas en los puntos; no se puede calcular el tiempo.');
+    var nameEl = doc.querySelector('trk > name') || doc.querySelector('metadata > name');
+    return { name: nameEl ? nameEl.textContent.trim() : '', points: pts };
+  }
+
+  function buildRun(points, extra) {
+    extra = extra || {};
+    var start = extra.start || points[0].t;
+    var end = extra.end || points[points.length - 1].t;
+    var a = analyze(points, { start: start, end: end });
+    return {
+      id: extra.id || ('r' + start + '-' + Math.random().toString(36).slice(2, 7)),
+      name: extra.name || defaultName(start),
+      start: start, end: end,
+      source: extra.source || 'gps',
+      points: points,
+      distance: a.distance, movingTime: a.movingTime, totalTime: a.totalTime,
+      gain: a.gain, loss: a.loss, maxSpeed: a.maxSpeed
+    };
+  }
+
+  function fileNameFor(run) {
+    var d = new Date(run.start);
+    var base = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes());
+    var slug = run.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+    return base + '_' + (slug || 'carrera') + '.gpx';
+  }
+
+  /* Comparte (móvil) o descarga (escritorio) el GPX */
+  function exportGPX(run) {
+    var xml = toGPX(run);
+    var name = fileNameFor(run);
+    var blob = new Blob([xml], { type: 'application/gpx+xml' });
+    var file = null;
+    try { file = new File([blob], name, { type: 'application/gpx+xml' }); } catch (e) { /* navegador antiguo */ }
+    var coarse = global.matchMedia && global.matchMedia('(pointer: coarse)').matches;
+    if (coarse && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: run.name }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        download(blob, name);
+      });
+    }
+    download(blob, name);
+    return Promise.resolve();
+  }
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  /* ---------- Ajustes ---------- */
+  var DEFAULTS = { autoPause: true, wakeLock: true, maxAccuracy: 35, voiceKm: false };
+  function getSettings() {
+    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('amazonas-ajustes') || '{}')); }
+    catch (e) { return Object.assign({}, DEFAULTS); }
+  }
+  function saveSettings(s) { try { localStorage.setItem('amazonas-ajustes', JSON.stringify(s)); } catch (e) {} }
+
+  /* ---------- Diálogo propio (sin alert/confirm) ---------- */
+  function dialog(opts) {
+    return new Promise(function (resolve) {
+      var back = document.createElement('div');
+      back.className = 'modal-back';
+      var box = document.createElement('div');
+      box.className = 'modal';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      if (opts.title) { var h = document.createElement('h2'); h.textContent = opts.title; box.appendChild(h); }
+      if (opts.text) { var p = document.createElement('p'); p.textContent = opts.text; box.appendChild(p); }
+      var input = null;
+      if (opts.input != null) {
+        input = document.createElement('input');
+        input.type = 'text'; input.value = opts.input; input.maxLength = 80;
+        box.appendChild(input);
+      }
+      var row = document.createElement('div'); row.className = 'modal-actions';
+      (opts.buttons || [{ label: 'Aceptar', value: true, primary: true }]).forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = b.label;
+        btn.className = 'btn ' + (b.primary ? 'btn-primary' : b.danger ? 'btn-danger' : 'btn-ghost');
+        btn.onclick = function () { close(input && b.value === true ? input.value : b.value); };
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      back.appendChild(box);
+      back.addEventListener('click', function (e) { if (e.target === back) close(null); });
+      document.addEventListener('keydown', onKey);
+      function onKey(e) { if (e.key === 'Escape') close(null); }
+      function close(v) { document.removeEventListener('keydown', onKey); back.remove(); resolve(v); }
+      document.body.appendChild(back);
+      (input || row.querySelector('.btn-primary') || row.lastChild).focus();
+      if (input) input.select();
+    });
+  }
+
+  function toast(msg, ms) {
+    var t = document.createElement('div');
+    t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('out'); }, ms || 2600);
+    setTimeout(function () { t.remove(); }, (ms || 2600) + 400);
+  }
+
+  global.Amz = {
+    Store: Store, hav: hav, analyze: analyze, ElevationGain: ElevationGain, MOVING_SPEED: MOVING_SPEED,
+    fmtClock: fmtClock, fmtDuration: fmtDuration, fmtNum: fmtNum, fmtKm: fmtKm, fmtKmh: fmtKmh, fmtPace: fmtPace,
+    fmtDate: fmtDate, fmtDateShort: fmtDateShort, defaultName: defaultName,
+    toGPX: toGPX, parseGPX: parseGPX, buildRun: buildRun, exportGPX: exportGPX,
+    getSettings: getSettings, saveSettings: saveSettings, dialog: dialog, toast: toast
+  };
+})(window);
