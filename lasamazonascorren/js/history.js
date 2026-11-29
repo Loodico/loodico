@@ -95,20 +95,22 @@
         '<div class="panel"><h2>Parciales por km</h2>' + splitsTable(a.splits) + '</div>' +
         '</div>' +
         '<div class="d-actions">' +
-        '<button class="btn btn-primary" id="btnGpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Exportar GPX para Strava</button>' +
+        '<button class="btn btn-strava" id="btnStrava"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 17.9l-2.1-4.1h-3l5.1 10 5-10h-3zM10.2 2L3.3 15.3h4.1l2.8-5.3 2.8 5.3h4z"/></svg>Enviar a Strava</button>' +
+        '<button class="btn btn-ghost" id="btnGpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar GPX</button>' +
         '<button class="btn btn-danger" id="btnDelete">Eliminar</button>' +
         '</div>' +
-        '<div class="panel howto"><h2>Subir a Strava</h2>' +
-        'La app de Strava en el teléfono no permite subir archivos GPX; hay que usar la web de Strava:' +
-        '<ol><li>Pulsa <b>Exportar GPX para Strava</b> y guarda el archivo.</li>' +
-        '<li>Abre <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">strava.com/upload/select</a> en el navegador (en el móvil, usa “Ver versión de escritorio”).</li>' +
-        '<li>Elige el archivo .gpx y pulsa <b>Guardar y ver</b>.</li></ol></div>' +
+        '<div class="panel howto"><h2>Cómo enviar a Strava</h2>' +
+        '<ol><li>Pulsa <b>Enviar a Strava</b>: se guarda el archivo .gpx en tus descargas.</li>' +
+        '<li>Pulsa <b>Abrir Strava</b>. Se abre la página para subir actividades (inicia sesión si te lo pide).</li>' +
+        '<li>Pulsa <b>Elegir archivos</b>, selecciona el .gpx descargado y luego <b>Guardar y ver</b>.</li></ol>' +
+        '<p style="margin:10px 0 0">En el teléfono, la app de Strava no puede importar archivos: la subida se hace en el navegador. Si Strava te manda a su app, abre el enlace en el navegador y activa “Ver versión de escritorio”.</p></div>' +
         '</main>';
       view.innerHTML = html;
       window.scrollTo(0, 0);
       drawMap(run);
       drawElevation(a, run);
       document.getElementById('btnGpx').onclick = function () { A.exportGPX(run); };
+      document.getElementById('btnStrava').onclick = function () { sendToStrava(run); };
       document.getElementById('btnRename').onclick = function () { rename(run); };
       document.getElementById('btnDelete').onclick = function () { removeRun(run); };
     }).catch(showError);
@@ -244,6 +246,15 @@
           document.title = v + ' · Las Amazonas Corren';
         });
       });
+  }
+  var STRAVA_UPLOAD = 'https://www.strava.com/upload/select';
+  function sendToStrava(run) {
+    var name = A.downloadGPX(run);
+    A.dialog({
+      title: 'Archivo listo para Strava',
+      text: 'Se descargó “' + name + '”.\n\nAhora pulsa Abrir Strava, luego Elegir archivos, selecciona ese archivo de tus descargas y pulsa Guardar y ver.',
+      buttons: [{ label: 'Cerrar', value: null }, { label: 'Abrir Strava', value: 'open', primary: true, href: STRAVA_UPLOAD }]
+    });
   }
   function removeRun(run) {
     A.dialog({ title: '¿Eliminar esta carrera?', text: 'Se borrará de este dispositivo y no se podrá recuperar. Si quieres conservarla, exporta antes el GPX.',

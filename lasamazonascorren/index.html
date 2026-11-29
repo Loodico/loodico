@@ -108,22 +108,24 @@
   .card {
     position: relative;
     flex: 0 0 80%;
-    aspect-ratio: 4 / 3;
-    max-height: 470px;
+    min-height: 470px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     scroll-snap-align: center;
     border-radius: 12px;
     overflow: hidden;
     background: #2a140a;
   }
-  .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
   .card .caption {
-    position: absolute;
-    inset: auto 0 0 0;
-    padding: 40px 12px 12px;
-    background: linear-gradient(transparent, rgba(0,0,0,.75));
+    position: relative;
+    padding: 56px 14px 14px;
+    background: linear-gradient(transparent, rgba(0,0,0,.6) 48px, rgba(0,0,0,.82));
   }
-  .card h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 500; }
-  .card p { margin: 0; font-size: .7rem; color: #eee; }
+  .card h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 500; }
+  .card p { margin: 0; font-size: .82rem; line-height: 1.45; color: #f1f1f1; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  @media (min-width: 701px) { .card .caption { width: min(560px, 100%); border-bottom-left-radius: 12px; background: linear-gradient(90deg, rgba(0,0,0,.82), rgba(0,0,0,.6) 75%, transparent); padding: 18px 40px 18px 18px; } }
   .dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
   .dots button {
     width: 8px; height: 8px; padding: 0; border: 0; border-radius: 4px;
@@ -183,7 +185,8 @@
 
   @media (max-width: 700px) {
     .facts { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 64px; padding: 0 8px; }
-    .card { flex-basis: 86%; aspect-ratio: 3 / 4; }
+    .card { flex-basis: 86%; min-height: 112vw; }
+    .card p { font-size: .8rem; }
     .track { padding: 0 7%; }
   }
 </style>
@@ -214,27 +217,27 @@
   <div class="track" id="track">
     <article class="card">
       <img src="img/back16.jpg" alt="" loading="lazy">
-      <div class="caption"><h3>Florencia</h3><p>En el sur de Colombia, donde la selva abraza a la ciudad y el río susurra historias antiguas...</p></div>
+      <div class="caption"><h3>Florencia</h3><p>En el sur de Colombia, donde la selva abraza a la ciudad y el río susurra historias antiguas, nació una idea que corría en silencio dentro de nosotras mucho antes de ponerle un nombre.</p></div>
     </article>
     <article class="card">
       <img src="img/back17.jpg" alt="" loading="lazy">
-      <div class="caption"><h3>Dos mujeres y una certeza</h3><p>Éramos dos mujeres amigas, socias, corredoras, soñadoras con una certeza...</p></div>
+      <div class="caption"><h3>Dos mujeres y una certeza</h3><p>Éramos dos mujeres —amigas, socias, corredoras, soñadoras— que compartían una certeza: el deporte podía ser más que competencia; podía ser un puente para unir, visibilizar y transformar.</p></div>
     </article>
     <article class="card">
       <img src="img/back18.jpg" alt="" loading="lazy">
-      <div class="caption"><h3>Bajo el cielo del Caquetá</h3><p>Las Amazonas Corren no nació entre paredes ni escritorios, sino bajo el cielo abierto...</p></div>
+      <div class="caption"><h3>Bajo el cielo del Caquetá</h3><p>Las Amazonas Corren no nació entre paredes ni escritorios, sino bajo el cielo abierto, en las calles y senderos que nos vieron sudar y soñar. Surgió en esas charlas después de entrenar o cruzar la meta de tantas carreras, cuando el corazón aún late fuerte y la mente se siente invencible.</p></div>
     </article>
     <article class="card">
       <img src="img/back19.jpg" alt="" loading="lazy">
-      <div class="caption"><h3>Resistencia y esperanza</h3><p>Empezamos a correr en plena pandemia, como un acto de resistencia...</p></div>
+      <div class="caption"><h3>Resistencia y esperanza</h3><p>Empezamos a correr en plena pandemia, como un acto de resistencia, para no dejarnos vencer por el miedo y sobrellevar los días inciertos. En cada zancada, el sudor y la emoción nos abrían ventanas a sueños que parecían imposibles.</p></div>
     </article>
     <article class="card">
       <img src="img/back20.jpg" alt="" loading="lazy">
-      <div class="caption"><h3>Otra cara del Caquetá</h3><p>Aunque el Caquetá es tierra de belleza inmensa y de gente indomable...</p></div>
+      <div class="caption"><h3>Otra cara del Caquetá</h3><p>Aunque el Caquetá es tierra de belleza inmensa y de gente indomable, el mundo parecía conocerlo solo por las mismas historias de siempre —conflicto, violencia, estigmas—. Nosotras queríamos mostrar otra cara: la de la vida, la alegría, la resistencia y la esperanza que también habitan aquí. Y entonces decidimos que correr sería nuestro lenguaje. Que un evento deportivo podía convertirse en un acto de reivindicación. Que las calles de Florencia podían llenarse de mujeres y hombres apoyando una causa que trasciende la meta final. Así, el 2 de marzo, Las Amazonas Corren celebró su primera edición, con el objetivo de empoderar a las mujeres, romper sesgos y abrir espacios inclusivos para todos.</p></div>
     </article>
     <article class="card">
       <img src="img/back21.jpg" alt="" loading="lazy">
-      <div class="caption"><h3>Un movimiento que trasciende</h3><p>Hoy, Las Amazonas Corren es un símbolo que trasciende el deporte...</p></div>
+      <div class="caption"><h3>Un movimiento que trasciende</h3><p>Hoy, Las Amazonas Corren es un símbolo que trasciende el deporte. Nosotras, como fundadoras, sabemos que no es solo una carrera: es un movimiento de energía y unión. Cada paso que damos es también un paso por las que no pudieron correr, por las que todavía luchan por un lugar, por las que sueñan con un futuro distinto. Es la prueba de que desde la puerta de oro de la Amazonía colombiana podemos construir narrativas nuevas, más justas, más humanas. Porque aquí, en nuestra tierra, correr no es huir: es avanzar.</p></div>
     </article>
   </div>
   <div class="dots" id="dots"></div>

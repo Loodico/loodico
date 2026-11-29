@@ -270,6 +270,12 @@
     download(blob, name);
     return Promise.resolve();
   }
+  /* Solo descarga el GPX (sin menú de compartir) y devuelve el nombre del archivo */
+  function downloadGPX(run) {
+    var name = fileNameFor(run);
+    download(new Blob([toGPX(run)], { type: 'application/gpx+xml' }), name);
+    return name;
+  }
   function download(blob, name) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -305,10 +311,14 @@
       }
       var row = document.createElement('div'); row.className = 'modal-actions';
       (opts.buttons || [{ label: 'Aceptar', value: true, primary: true }]).forEach(function (b) {
-        var btn = document.createElement('button');
-        btn.type = 'button'; btn.textContent = b.label;
+        var btn = document.createElement(b.href ? 'a' : 'button');
+        if (b.href) { btn.href = b.href; btn.target = '_blank'; btn.rel = 'noopener'; } else btn.type = 'button';
+        btn.textContent = b.label;
         btn.className = 'btn ' + (b.primary ? 'btn-primary' : b.danger ? 'btn-danger' : 'btn-ghost');
-        btn.onclick = function () { close(input && b.value === true ? input.value : b.value); };
+        btn.onclick = function () {
+          var v = input && b.value === true ? input.value : b.value;
+          if (b.href) setTimeout(function () { close(v); }, 0); else close(v);   // deja que el enlace se abra antes de cerrar
+        };
         row.appendChild(btn);
       });
       box.appendChild(row);
@@ -335,7 +345,7 @@
     Store: Store, hav: hav, analyze: analyze, ElevationGain: ElevationGain, MOVING_SPEED: MOVING_SPEED,
     fmtClock: fmtClock, fmtDuration: fmtDuration, fmtNum: fmtNum, fmtKm: fmtKm, fmtKmh: fmtKmh, fmtPace: fmtPace,
     fmtDate: fmtDate, fmtDateShort: fmtDateShort, defaultName: defaultName,
-    toGPX: toGPX, parseGPX: parseGPX, buildRun: buildRun, exportGPX: exportGPX,
+    toGPX: toGPX, parseGPX: parseGPX, buildRun: buildRun, exportGPX: exportGPX, downloadGPX: downloadGPX,
     getSettings: getSettings, saveSettings: saveSettings, dialog: dialog, toast: toast
   };
 })(window);

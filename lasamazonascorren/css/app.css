@@ -270,3 +270,7 @@ body.history { background: #f4f2ef; color: #1b1b1b; }
   .h-top .brand span { display: none; }
   .h-top .btn { padding: 9px 12px; }
 }
+.btn-strava { background: #fc5200; color: #fff; }
+.btn-strava:hover { background: #e04800; }
+.modal-actions a.btn { text-decoration: none; }
+.modal { color: #fff; }
