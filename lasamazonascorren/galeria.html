@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galería · Las Amazonas Corren</title>
+<meta name="description" content="Fotos de Las Amazonas Corren: carreras, entrenamientos y momentos del club en Florencia, Caquetá.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<meta name="theme-color" content="#5a2c17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.googleapis.com">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@1,600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  ============================================================
+  CÓMO CONFIGURAR LA GALERÍA (una sola vez)
+  ============================================================
+  1. En Google Drive crea una carpeta, por ejemplo "Galería Amazonas".
+     Opcional: dentro crea subcarpetas por evento ("Carrera 2026",
+     "Entrenamientos"...). Cada subcarpeta aparece como un álbum.
+  2. Compartir > Acceso general > "Cualquier persona con el enlace"
+     > Lector. Copia el enlace: el ID es la parte después de
+     /folders/ (ej. 1AbCdEf...). Pégalo abajo en DRIVE_FOLDER_ID.
+  3. Entra a https://console.cloud.google.com, crea un proyecto,
+     ve a "APIs y servicios" > Biblioteca > activa "Google Drive API".
+  4. "Credenciales" > Crear credenciales > Clave de API.
+     Edita la clave:
+       - Restricciones de aplicación: "Sitios web" y añade
+         https://loodico.com/*  y  https://www.loodico.com/*
+       - Restricciones de API: solo "Google Drive API".
+     Pega la clave abajo en DRIVE_API_KEY.
+     (Es normal que la clave sea visible en la página: solo puede
+     leer archivos públicos y solo funciona desde tu dominio.)
+  5. Comparte la carpeta con la administradora como "Editor".
+     Ella sube fotos desde la app de Google Drive en su teléfono y
+     aparecen solas en la web (en unos minutos).
+  Las fotos se muestran de la más nueva a la más antigua.
+  La descripción de un archivo en Drive se usa como pie de foto.
+  ============================================================
+-->
+<style>
+  :root {
+    --brown: #5a2c17;
+    --brown-deep: #3d1d0f;
+    --gold: #e2ab55;
+    --gold-text: #e9b666;
+    --cream: #fbe7cf;
+    --glass: rgba(255,255,255,.10);
+    --glass-border: rgba(255,255,255,.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Roboto, system-ui, sans-serif;
+    color: #fff;
+    background: linear-gradient(var(--brown), var(--brown-deep) 60vh) fixed, var(--brown-deep);
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Cabecera */
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    padding-top: env(safe-area-inset-top);
+    background: rgba(61,29,15,.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(226,171,85,.25);
+  }
+  .top .in { max-width: 1200px; margin: 0 auto; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  .back {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; text-decoration: none;
+  }
+  .back:hover { background: rgba(255,255,255,.1); }
+  .back svg, .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .top .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+  .top .brand img { width: 34px; height: 34px; flex: none; }
+  .top .brand span { font-family: Poppins, sans-serif; font-style: italic; font-weight: 600; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Encabezado de la página */
+  .hero {
+    text-align: center;
+    padding: 34px 16px 22px;
+    background:
+      linear-gradient(rgba(70,32,15,.80), rgba(70,32,15,.92)),
+      url("img/pattern.png") center/cover;
+  }
+  .hero h1 { margin: 0; font-family: Poppins, sans-serif; font-style: italic; font-weight: 600; font-size: clamp(1.7rem, 5vw, 2.3rem); color: var(--cream); }
+  .hero p { margin: 8px 0 0; font-size: .95rem; color: #f2e1d2; }
+  .hero p .gold { color: var(--gold-text); }
+
+  /* Álbumes */
+  .albums {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    max-width: 1200px; margin: 0 auto; padding: 16px 16px 4px;
+  }
+  .albums::-webkit-scrollbar { display: none; }
+  .albums:empty { display: none; }
+  .albums button {
+    flex: none; height: 36px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    background: var(--glass); border: 1px solid var(--glass-border); color: var(--cream);
+    font-size: .88rem; font-weight: 500; white-space: nowrap;
+  }
+  .albums button:hover { background: rgba(255,255,255,.18); }
+  .albums button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1b1b1b; }
+
+  /* Rejilla */
+  main { max-width: 1200px; margin: 0 auto; padding: 12px 16px 48px; }
+  .count { margin: 4px 2px 12px; font-size: .82rem; color: #e5cdb6; min-height: 1em; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; } }
+  .tile {
+    position: relative; aspect-ratio: 1; padding: 0; border: 0; cursor: zoom-in;
+    border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.07);
+  }
+  .tile img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    opacity: 0; transition: opacity .35s, transform .35s;
+  }
+  .tile img.ok { opacity: 1; }
+  .tile:hover img.ok { transform: scale(1.04); }
+  .skel { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { background: rgba(255,255,255,.14); } }
+
+  .msg {
+    max-width: 520px; margin: 40px auto; text-align: center; padding: 24px 20px;
+    border: 1px solid var(--glass-border); border-radius: 14px; background: var(--glass);
+    color: #f2e1d2; line-height: 1.5;
+  }
+  .msg h2 { margin: 0 0 6px; color: var(--cream); font-size: 1.15rem; font-weight: 500; }
+  .msg p { margin: 0; font-size: .92rem; }
+  .msg .btn { margin-top: 14px; }
+  .demo {
+    margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; font-size: .85rem; line-height: 1.4;
+    background: rgba(226,171,85,.16); border: 1px solid rgba(226,171,85,.5); color: var(--cream);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px;
+    border-radius: 999px; border: 1px solid var(--gold); background: var(--gold); color: #1b1b1b;
+    font-weight: 500; font-size: .9rem; text-decoration: none; cursor: pointer;
+  }
+  .more { display: flex; justify-content: center; margin-top: 22px; }
+  .more[hidden] { display: none; }
+
+  footer { text-align: center; padding: 0 16px 32px; font-size: .8rem; color: #cdb39b; }
+  footer a { color: var(--gold-text); }
+
+  /* Visor */
+  .lb {
+    position: fixed; inset: 0; z-index: 100; background: #0c0603;
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    touch-action: pan-y pinch-zoom;
+  }
+  .lb[hidden] { display: none; }
+  .lb-bar { flex: none; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+  .lb-bar .pos { flex: 1; font-size: .9rem; color: #e5cdb6; padding-left: 8px; }
+  .lb-btn {
+    width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+    display: grid; place-items: center; color: #fff; text-decoration: none;
+  }
+  .lb-btn:hover { background: rgba(255,255,255,.12); }
+  .lb-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .lb-stage img {
+    max-width: 100%; max-height: 100%; object-fit: contain; display: block; user-select: none;
+    -webkit-user-drag: none; transition: opacity .2s;
+  }
+  .lb-stage img.loading { opacity: .35; }
+  .lb-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center;
+  }
+  .lb-nav:hover { background: rgba(0,0,0,.7); }
+  .lb-nav.prev { left: 12px; } .lb-nav.next { right: 12px; }
+  @media (hover: none) { .lb-nav { display: none; } }
+  .lb-cap { flex: none; min-height: 48px; padding: 10px 16px 16px; text-align: center; font-size: .9rem; color: #f2e1d2; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="back" href="index.html" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <a class="brand" href="index.html"><img src="img/logo.png" alt=""><span>Las Amazonas Corren</span></a>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Galería</h1>
+  <p>Corre por ti, <span class="gold">corre libre</span>. Nuestros momentos en fotos.</p>
+</section>
+
+<nav class="albums" id="albums" aria-label="Álbumes"></nav>
+
+<main>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+  <div class="more" id="more" hidden><button class="btn" id="moreBtn" type="button">Ver más fotos</button></div>
+</main>
+
+<footer>¿Tienes fotos de la carrera? Envíalas por <a href="https://api.whatsapp.com/send/?phone=%2B573142847059&text=Hola%2C+tengo+fotos+para+la+galer%C3%ADa&type=phone_number&app_absent=0" target="_blank" rel="noopener">WhatsApp</a> o etiquétanos en <a href="https://www.instagram.com/lasamazonascorren/" target="_blank" rel="noopener">Instagram</a>.</footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <div class="lb-bar">
+    <span class="pos" id="lbPos"></span>
+    <a class="lb-btn" id="lbOpen" href="#" target="_blank" rel="noopener" aria-label="Abrir original" title="Abrir original">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+    </a>
+    <button class="lb-btn" id="lbClose" type="button" aria-label="Cerrar" title="Cerrar">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <img id="lbImg" alt="">
+    <button class="lb-nav prev" id="lbPrev" type="button" aria-label="Anterior"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="lb-nav next" id="lbNext" type="button" aria-label="Siguiente"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<script>
+/* ============ CONFIGURACIÓN (ver instrucciones arriba, en el <head>) ============ */
+const DRIVE_FOLDER_ID = '1QTXcDj_IipooVaxvJJ0hpE-N5a6SGrse';
+const DRIVE_API_KEY   = 'AIzaSyDxpzd2nIEAVpNPjuTH2yg2DcX07AC1bk0';
+/* =============================================================================== */
+
+const PAGE = 60;                 // fotos por tanda
+const CACHE_MIN = 10;            // minutos que se guarda la lista en el navegador
+const API = 'https://www.googleapis.com/drive/v3/files';
+
+const $ = id => document.getElementById(id);
+const grid = $('grid'), albumsEl = $('albums'), countEl = $('count'), moreEl = $('more');
+const configured = !/PEGA_AQUI/.test(DRIVE_FOLDER_ID + DRIVE_API_KEY);
+
+let photos = [];     // lista completa del álbum actual
+let shown = 0;       // cuántas se han pintado
+let albums = [];     // subcarpetas [{id,name}]
+let current = 'all';
+
+/* ---------- Drive ---------- */
+async function driveList(q, fields) {
+  const out = [];
+  let token = '';
+  do {
+    const p = new URLSearchParams({
+      q, key: DRIVE_API_KEY, pageSize: '1000', orderBy: 'createdTime desc',
+      fields: 'nextPageToken,files(' + fields + ')',
+      supportsAllDrives: 'true', includeItemsFromAllDrives: 'true'
+    });
+    if (token) p.set('pageToken', token);
+    const r = await fetch(API + '?' + p);
+    if (!r.ok) {
+      let detail = '';
+      try { detail = (await r.json()).error.message; } catch (e) {}
+      throw new Error(r.status + ' ' + detail);
+    }
+    const j = await r.json();
+    out.push(...(j.files || []));
+    token = j.nextPageToken || '';
+  } while (token && out.length < 5000);
+  return out;
+}
+
+function cached(key, fn) {
+  const k = 'galeria:' + key;
+  try {
+    const c = JSON.parse(sessionStorage.getItem(k) || 'null');
+    if (c && Date.now() - c.t < CACHE_MIN * 60000) return Promise.resolve(c.v);
+  } catch (e) {}
+  return fn().then(v => {
+    try { sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
+    return v;
+  });
+}
+
+const loadAlbums = () => cached('albums:' + DRIVE_FOLDER_ID, () =>
+  driveList(`'${DRIVE_FOLDER_ID}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`, 'id,name')); // el álbum más nuevo primero
+
+function loadPhotos(albumId) {
+  const parents = albumId === 'all' ? [DRIVE_FOLDER_ID, ...albums.map(a => a.id)] : [albumId];
+  const q = '(' + parents.map(id => `'${id}' in parents`).join(' or ') + ") and mimeType contains 'image/' and trashed = false";
+  return cached('photos:' + parents.join(','), () =>
+    driveList(q, 'id,name,description,thumbnailLink,webViewLink,imageMediaMetadata(width,height)')
+      .then(list => list.map(f => ({
+        id: f.id,
+        name: f.name,
+        cap: f.description || '',
+        thumb: f.thumbnailLink || '',
+        view: f.webViewLink || `https://drive.google.com/file/d/${f.id}/view`,
+        w: (f.imageMediaMetadata || {}).width || 0,
+        h: (f.imageMediaMetadata || {}).height || 0
+      }))));
+}
+
+/* Tamaño de imagen: Drive sirve miniaturas a cualquier tamaño cambiando "=s220" */
+function src(p, size) {
+  if (p.local) return p.local;
+  if (p.thumb) return p.thumb.replace(/=s\d+(-[a-z0-9-]+)?$/i, '') + '=s' + size;
+  return `https://lh3.googleusercontent.com/d/${p.id}=s${size}`;
+}
+function fallback(p, size) {
+  return `https://drive.google.com/thumbnail?id=${p.id}&sz=s${size}`;
+}
+
+/* ---------- Pintar ---------- */
+function setCount() {
+  const n = photos.length;
+  countEl.textContent = n ? (n === 1 ? '1 foto' : n.toLocaleString('es-CO') + ' fotos') : '';
+}
+
+function skeleton(n) {
+  grid.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'tile skel';
+    grid.appendChild(d);
+  }
+}
+
+function renderMore() {
+  const frag = document.createDocumentFragment();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const size = Math.round((window.innerWidth < 700 ? 200 : 300) * dpr);
+  photos.slice(shown, shown + PAGE).forEach((p, k) => {
+    const i = shown + k;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.setAttribute('aria-label', 'Ver foto ' + (i + 1) + (p.cap ? ': ' + p.cap : ''));
+    const img = new Image();
+    img.alt = p.cap || '';
+    img.decoding = 'async';
+    if (i > 7) img.loading = 'lazy';
+    img.onload = () => img.classList.add('ok');
+    img.onerror = () => { if (!img.dataset.fb && !p.local) { img.dataset.fb = 1; img.src = fallback(p, size); } };
+    img.src = src(p, size);
+    b.appendChild(img);
+    b.onclick = () => openLb(i);
+    frag.appendChild(b);
+  });
+  if (shown === 0) grid.innerHTML = '';
+  grid.appendChild(frag);
+  shown = Math.min(photos.length, shown + PAGE);
+  moreEl.hidden = shown >= photos.length;
+}
+
+function message(title, text, retry) {
+  grid.innerHTML = '';
+  moreEl.hidden = true;
+  countEl.textContent = '';
+  const box = document.createElement('div');
+  box.className = 'msg';
+  box.style.gridColumn = '1 / -1';
+  box.innerHTML = '<h2></h2><p></p>';
+  box.querySelector('h2').textContent = title;
+  box.querySelector('p').textContent = text;
+  if (retry) {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.type = 'button'; b.textContent = 'Reintentar';
+    b.onclick = () => { try { sessionStorage.clear(); } catch (e) {} start(); };
+    box.appendChild(b);
+  }
+  grid.appendChild(box);
+}
+
+function renderAlbums() {
+  albumsEl.innerHTML = '';
+  if (!albums.length) return;
+  [{ id: 'all', name: 'Todas' }, ...albums].forEach(a => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = a.name;
+    b.setAttribute('aria-pressed', String(a.id === current));
+    b.onclick = () => {
+      if (a.id === current) return;
+      current = a.id;
+      [...albumsEl.children].forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      try { history.replaceState(null, '', a.id === 'all' ? location.pathname : '#' + encodeURIComponent(a.name)); } catch (e) {}
+      showAlbum();
+    };
+    albumsEl.appendChild(b);
+  });
+}
+
+async function showAlbum() {
+  skeleton(12);
+  countEl.textContent = 'Cargando fotos…';
+  try {
+    photos = await loadPhotos(current);
+  } catch (e) {
+    console.error(e);
+    return message('No pudimos cargar las fotos', 'Revisa tu conexión e inténtalo de nuevo. (' + e.message + ')', true);
+  }
+  shown = 0;
+  setCount();
+  if (!photos.length) return message('Aún no hay fotos aquí', 'Muy pronto subiremos las fotos de este álbum.');
+  renderMore();
+}
+
+/* ---------- Visor ---------- */
+const lb = $('lb'), lbImg = $('lbImg');
+let idx = 0, lastFocus = null;
+
+function lbShow(i) {
+  idx = (i + photos.length) % photos.length;
+  const p = photos[idx];
+  const size = Math.round(Math.min(Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, 2), 2400));
+  lbImg.classList.add('loading');
+  lbImg.onload = () => lbImg.classList.remove('loading');
+  lbImg.onerror = () => { if (!lbImg.dataset.fb && !p.local) { lbImg.dataset.fb = 1; lbImg.src = fallback(p, size); } };
+  delete lbImg.dataset.fb;
+  lbImg.alt = p.cap || p.name || '';
+  lbImg.src = src(p, size);
+  $('lbPos').textContent = (idx + 1) + ' / ' + photos.length;
+  $('lbCap').textContent = p.cap || '';
+  $('lbOpen').href = p.local || p.view;
+  // precargar la siguiente
+  const n = photos[(idx + 1) % photos.length];
+  if (n) { const pre = new Image(); pre.src = src(n, size); }
+}
+function openLb(i) {
+  lastFocus = document.activeElement;
+  lb.hidden = false;
+  document.body.style.overflow = 'hidden';
+  lbShow(i);
+  $('lbClose').focus();
+}
+function closeLb() {
+  lb.hidden = true;
+  document.body.style.overflow = '';
+  lbImg.removeAttribute('src');
+  if (lastFocus) lastFocus.focus();
+}
+$('lbClose').onclick = closeLb;
+$('lbPrev').onclick = () => lbShow(idx - 1);
+$('lbNext').onclick = () => lbShow(idx + 1);
+$('lbStage').addEventListener('click', e => { if (e.target.id === 'lbStage') closeLb(); });
+document.addEventListener('keydown', e => {
+  if (lb.hidden) return;
+  if (e.key === 'Escape') closeLb();
+  else if (e.key === 'ArrowLeft') lbShow(idx - 1);
+  else if (e.key === 'ArrowRight') lbShow(idx + 1);
+});
+let tx = null, ty = 0;
+lb.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } else tx = null;
+}, { passive: true });
+lb.addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  tx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) lbShow(idx + (dx < 0 ? 1 : -1));
+  else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) closeLb();
+}, { passive: true });
+
+$('moreBtn').onclick = renderMore;
+
+/* ---------- Inicio ---------- */
+async function start() {
+  if (!configured) {
+    // Modo demostración hasta que se configure la carpeta de Drive
+    const note = document.createElement('p');
+    note.className = 'demo';
+    note.textContent = 'Vista previa: la galería aún no está conectada a la carpeta de Google Drive. Se muestran fotos de ejemplo.';
+    document.querySelector('main').insertBefore(note, countEl);
+    photos = ['back1', 'back16', 'back17', 'back18', 'back19', 'back20', 'back21']
+      .map((n, i) => ({ id: n, local: 'img/' + n + '.jpg', cap: i === 0 ? 'Foto de ejemplo' : '', name: n }));
+    shown = 0; setCount(); renderMore();
+    return;
+  }
+  skeleton(12);
+  countEl.textContent = 'Cargando fotos…';
+  try {
+    albums = await loadAlbums();
+  } catch (e) {
+    console.error(e);
+    return message('No pudimos cargar la galería', 'Revisa tu conexión e inténtalo de nuevo. (' + e.message + ')', true);
+  }
+  const want = decodeURIComponent(location.hash.slice(1));
+  const hit = albums.find(a => a.name === want);
+  current = hit ? hit.id : 'all';
+  renderAlbums();
+  showAlbum();
+}
+start();
+</script>
+</body>
+</html>
