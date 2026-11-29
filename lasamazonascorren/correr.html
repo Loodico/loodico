@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body class="tracker">
 <div class="app" id="app">
@@ -35,22 +35,23 @@
     <section class="page" aria-label="Mapa">
       <div class="map-wrap"><div id="map"></div></div>
       <div class="grid4">
-        <div class="stat"><div class="lbl">Tiempo total</div><div class="val" id="vTotal">00:00:00</div></div>
-        <div class="stat"><div class="lbl">Tiempo en movimiento</div><div class="val" id="vMoving">00:00:00</div></div>
         <div class="stat"><div class="lbl">Distancia</div><div class="val" id="vDist">0,00 KM</div></div>
-        <div class="stat"><div class="lbl">Ascenso</div><div class="val" id="vGain">0 M</div></div>
+        <div class="stat"><div class="lbl">Tiempo en movimiento</div><div class="val" id="vMoving">00:00:00</div></div>
+        <div class="stat pace"><div class="lbl">Ritmo medio</div><div class="val" id="vAvgPace">–:––</div><div class="unit">min/km</div></div>
+        <div class="stat"><div class="lbl">Ritmo actual</div><div class="val" id="vPace">–:––</div><div class="unit">min/km</div></div>
       </div>
     </section>
     <section class="page" aria-label="Datos">
       <div class="bigclock">
         <div class="lbl" id="clockLabel">TIEMPO EN MOVIMIENTO</div>
         <div class="val" id="vMoving2">00:00:00</div>
+        <div class="tot">Tiempo total <span id="vTotal">00:00:00</span></div>
       </div>
       <div class="grid4 big">
-        <div class="stat"><div class="lbl">Velocidad media</div><div class="val" id="vAvg">0,0</div><div class="unit">km/h</div><div class="sub" id="vAvgPace">ritmo –:–– /km</div></div>
+        <div class="stat pace"><div class="lbl">Ritmo medio</div><div class="val" id="vAvgPace2">–:––</div><div class="unit">min/km</div></div>
+        <div class="stat"><div class="lbl">Ritmo actual</div><div class="val" id="vPace2">–:––</div><div class="unit">min/km</div></div>
         <div class="stat"><div class="lbl">Distancia</div><div class="val" id="vDist2">0,00</div><div class="unit">km</div></div>
         <div class="stat"><div class="lbl">Ascenso</div><div class="val" id="vGain2">0</div><div class="unit">m</div></div>
-        <div class="stat"><div class="lbl">Velocidad</div><div class="val" id="vSpeed">0,0</div><div class="unit">km/h</div><div class="sub" id="vPace">ritmo –:–– /km</div></div>
       </div>
     </section>
   </main>
@@ -105,7 +106,7 @@
 </div>
 
 <script src="lib/leaflet/leaflet.js"></script>
-<script src="js/common.js?v=3"></script>
-<script src="js/tracker.js?v=3"></script>
+<script src="js/common.js?v=4"></script>
+<script src="js/tracker.js?v=4"></script>
 </body>
 </html>
