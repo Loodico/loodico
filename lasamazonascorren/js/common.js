@@ -309,7 +309,7 @@
         input.type = 'text'; input.value = opts.input; input.maxLength = 80;
         box.appendChild(input);
       }
-      var row = document.createElement('div'); row.className = 'modal-actions';
+      var row = document.createElement('div'); row.className = 'modal-actions' + (opts.stack ? ' stack' : '');
       (opts.buttons || [{ label: 'Aceptar', value: true, primary: true }]).forEach(function (b) {
         var btn = document.createElement(b.href ? 'a' : 'button');
         if (b.href) { btn.href = b.href; btn.target = '_blank'; btn.rel = 'noopener'; } else btn.type = 'button';
