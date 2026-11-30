@@ -178,12 +178,12 @@
     $('vMoving2').textContent = A.fmtClock(mov, true);
     $('vDist').textContent = A.fmtKm(S.distance) + ' KM';
     $('vDist2').textContent = A.fmtKm(S.distance);
-    $('vGain').textContent = gain + ' M';
     $('vGain2').textContent = gain;
-    $('vAvg').textContent = A.fmtKmh(avg);
-    $('vAvgPace').textContent = 'ritmo ' + A.fmtPace(avg) + ' /km';
-    $('vSpeed').textContent = A.fmtKmh(spd);
-    $('vPace').textContent = 'ritmo ' + A.fmtPace(spd) + ' /km';
+    var avgPace = S.distance >= 50 ? A.fmtPace(avg) : '–:––';   // con menos de 50 m el ritmo no tiene sentido
+    $('vAvgPace').textContent = avgPace;
+    $('vAvgPace2').textContent = avgPace;
+    $('vPace').textContent = A.fmtPace(spd);
+    $('vPace2').textContent = A.fmtPace(spd);
 
     var app = $('app');
     app.classList.toggle('is-autopaused', !!auto);
@@ -238,8 +238,9 @@
       : [{ label: 'Seguir', value: null }, { label: 'Descartar', value: 'discard', danger: true }];
     A.dialog({
       title: '¿Terminar la carrera?',
-      text: enough ? A.fmtKm(S.distance) + ' km en ' + A.fmtClock(movingTime(Date.now()), false) + ' de movimiento.'
-        : 'Todavía no hay suficiente recorrido GPS para guardar.',
+      text: enough ? A.fmtKm(S.distance) + ' km en ' + A.fmtClock(movingTime(Date.now()), false) + ' · ritmo medio ' +
+          A.fmtPace(S.distance / (movingTime(Date.now()) / 1000)) + ' /km.'
+        : 'No se puede guardar: el GPS ha registrado menos de 20 m de recorrido. (Dentro de casa o quieta el GPS casi no avanza.)',
       buttons: buttons
     }).then(function (v) {
       if (v === 'save') save();
@@ -251,17 +252,24 @@
       buttons: [{ label: 'Cancelar', value: null }, { label: 'Descartar', value: true, danger: true }] })
       .then(function (v) { if (v) { reset(); A.toast('Carrera descartada'); } });
   }
+  var saving = false;
   function save() {
+    if (saving) return;          // evita guardar dos veces con un doble toque
+    saving = true;
     var end = S.status === 'paused' ? S.pausedAt : Date.now();
     var pts = S.points.map(function (p) { return { lat: p.lat, lon: p.lon, ele: p.ele, t: p.t, s: p.s }; });
     var run = A.buildRun(pts, { start: S.start, end: end, source: 'gps' });
     if (!settings.autoPause) run.movingTime = end - S.start - S.pausedTotal;
     A.Store.saveRun(run).then(function () {
+      // La carrera ya está guardada: se marca como terminada ANTES de salir de la página,
+      // para que el guardado automático al cerrar no la vuelva a dejar "sin terminar".
+      S.status = 'idle';
       return A.Store.delState('active');
     }).then(function () {
       releaseWake();
       location.href = 'historial.html#/run/' + encodeURIComponent(run.id);
     }).catch(function (e) {
+      saving = false;
       A.dialog({ title: 'No se pudo guardar', text: String(e && e.message || e) });
     });
   }
@@ -379,6 +387,13 @@
   startWatch();
   A.Store.getState('active').then(function (st) {
     if (!st || !st.points) return;
+    // Limpieza: si esa carrera "sin terminar" ya está guardada en el historial, no se ofrece de nuevo.
+    return A.Store.allRuns().then(function (runs) {
+      if (runs.some(function (r) { return r.start === st.start; })) { A.Store.delState('active'); return null; }
+      return st;
+    });
+  }).then(function (st) {
+    if (!st) return;
     var km = A.fmtKm(A.analyze(st.points).distance);
     return A.dialog({
       title: 'Tienes una carrera sin terminar',

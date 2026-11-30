@@ -35,6 +35,7 @@
   /* ---------- Lista ---------- */
   function renderList() {
     destroyMap();
+    currentRun = null;
     document.title = 'Mis carreras · Las Amazonas Corren';
     A.Store.allRuns().then(function (runs) {
       var tot = runs.reduce(function (a, r) { a.d += r.distance; a.t += r.movingTime; a.g += r.gain; return a; }, { d: 0, t: 0, g: 0 });
@@ -48,17 +49,18 @@
           '<div class="total"><div class="l">Carreras</div><div class="v">' + runs.length + '</div></div>' +
           '<div class="total"><div class="l">Distancia total</div><div class="v">' + A.fmtKm(tot.d, 1) + ' km</div></div>' +
           '<div class="total"><div class="l">Tiempo en movimiento</div><div class="v">' + A.fmtDuration(tot.t) + '</div></div>' +
-          '<div class="total"><div class="l">Desnivel positivo</div><div class="v">' + Math.round(tot.g) + ' m</div></div>' +
+          '<div class="total pace"><div class="l">Ritmo medio</div><div class="v">' + (tot.t > 0 ? A.fmtPace(tot.d / (tot.t / 1000)) : '–:––') + ' /km</div></div>' +
           '</div><div class="runlist">';
         runs.forEach(function (r) {
           html += '<a class="runcard" href="#/run/' + encodeURIComponent(r.id) + '">' + thumb(r.points) +
             '<div><div class="t">' + esc(r.name) + '</div><div class="d">' + A.fmtDate(r.start) + (r.source === 'gpx' ? ' · importada' : '') + '</div>' +
-            '<div class="m"><div>Distancia<b>' + A.fmtKm(r.distance) + ' km</b></div>' +
-            '<div>Ritmo<b>' + pace(r) + ' /km</b></div>' +
+            '<div class="m"><div class="p">Ritmo medio<b>' + pace(r) + ' /km</b></div>' +
+            '<div>Distancia<b>' + A.fmtKm(r.distance) + ' km</b></div>' +
             '<div>Tiempo<b>' + A.fmtDuration(r.movingTime) + '</b></div></div></div></a>';
         });
         html += '</div>';
       }
+      html += '<p class="import-row"><label for="importFile" class="link-btn">Importar un archivo GPX</label> que ya tengas (de un reloj u otra app).</p>';
       html += '</main>';
       view.innerHTML = html;
       window.scrollTo(0, 0);
@@ -70,8 +72,8 @@
     A.Store.getRun(id).then(function (run) {
       if (!run) { view.innerHTML = '<main class="h-main"><div class="empty"><h2>No se encontró la carrera</h2><p>Puede que se haya borrado.</p><a class="btn btn-primary" href="#/">Ver mis carreras</a></div></main>'; return; }
       document.title = run.name + ' · Las Amazonas Corren';
+      currentRun = run;
       var a = A.analyze(run.points, { start: run.start, end: run.end });
-      var avg = run.movingTime > 0 ? run.distance / (run.movingTime / 1000) : 0;
       var html =
         '<div class="detail-map" id="dmap"></div>' +
         '<main class="h-main">' +
@@ -80,13 +82,13 @@
         '<div class="when">' + A.fmtDate(run.start) + (run.source === 'gpx' ? ' · importada de GPX' : '') + '</div></div></div>' +
         '<div class="d-title"><span id="runName">' + esc(run.name) + '</span>' +
         '<button id="btnRename" aria-label="Cambiar nombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>' +
-        '<div class="panel" style="margin-top:0"><div class="d-grid">' +
-        cell('Distancia', A.fmtKm(run.distance) + ' km') +
-        cell('Ritmo medio', pace(run) + ' /km') +
-        cell('Tiempo en movimiento', A.fmtClock(run.movingTime, false)) +
+        '<div class="panel" style="margin-top:0"><div class="d-hero">' +
+        '<div class="main"><div class="l">Ritmo medio</div><div class="v">' + pace(run) + '<small> /km</small></div></div>' +
+        '<div><div class="l">Distancia</div><div class="v">' + A.fmtKm(run.distance) + '<small> km</small></div></div>' +
+        '<div><div class="l">Tiempo en movimiento</div><div class="v">' + A.fmtClock(run.movingTime, false) + '</div></div>' +
+        '</div><div class="d-grid">' +
+        cell('Mejor km', bestKm(a.splits)) +
         cell('Desnivel positivo', Math.round(run.gain) + ' m') +
-        cell('Velocidad media', A.fmtKmh(avg) + ' km/h') +
-        cell('Velocidad máxima', A.fmtKmh(run.maxSpeed || a.maxSpeed) + ' km/h') +
         cell('Tiempo total', A.fmtClock(run.totalTime, false)) +
         cell('Altitud máx.', a.eleMax != null ? Math.round(a.eleMax) + ' m' : '–') +
         '</div></div>' +
@@ -117,6 +119,12 @@
   }
   function cell(l, v) { return '<div><div class="l">' + l + '</div><div class="v">' + v + '</div></div>'; }
 
+  function bestKm(splits) {
+    var full = splits.filter(function (s) { return !s.partial && s.time > 0; });
+    if (!full.length) return '–';
+    var b = full.reduce(function (x, y) { return y.time < x.time ? y : x; });
+    return A.fmtPace(1000 / (b.time / 1000)) + ' /km';
+  }
   function splitsTable(splits) {
     if (!splits.length) return '<p class="meta">La carrera es demasiado corta para mostrar parciales.</p>';
     var times = splits.map(function (s) { return s.time / s.distance; });
@@ -125,7 +133,7 @@
       var spm = s.time / s.distance;   // ms por metro
       var mps = spm > 0 ? 1000 / spm : 0;
       var w = worst === best ? 100 : 40 + 60 * (worst - spm) / (worst - best);
-      return '<tr><td>' + (s.partial ? A.fmtNum(s.km, 2) : s.km) + '</td><td>' + A.fmtPace(mps) + '</td>' +
+      return '<tr' + (!s.partial && spm === best ? ' class="best"' : '') + '><td>' + (s.partial ? A.fmtNum(s.km, 2) : s.km) + '</td><td>' + A.fmtPace(mps) + '</td>' +
         '<td style="width:45%"><div class="bar"><i style="width:' + w.toFixed(0) + '%"></i></div></td>' +
         '<td>' + (s.gain >= 1 ? '+' + Math.round(s.gain) : '0') + ' m</td></tr>';
     }).join('');
@@ -256,6 +264,30 @@
       buttons: [{ label: 'Cerrar', value: null }, { label: 'Abrir Strava', value: 'open', primary: true, href: STRAVA_UPLOAD }]
     });
   }
+  /* Botón superior: envía la carrera abierta o deja elegir una */
+  var currentRun = null;
+  document.getElementById('btnStravaTop').addEventListener('click', function () {
+    if (currentRun) { sendToStrava(currentRun); return; }
+    A.Store.allRuns().then(function (runs) {
+      if (!runs.length) {
+        A.dialog({ title: 'Aún no hay carreras', text: 'Graba una carrera con el botón Correr y luego envíala a Strava desde aquí.',
+          buttons: [{ label: 'Cerrar', value: null }, { label: 'Correr', value: 'run', primary: true }] })
+          .then(function (v) { if (v === 'run') location.href = 'correr.html'; });
+        return;
+      }
+      if (runs.length === 1) { sendToStrava(runs[0]); return; }
+      var list = runs.slice(0, 6).map(function (r) {
+        return { label: r.name + ' · ' + A.fmtDateShort(r.start) + ' · ' + A.fmtKm(r.distance) + ' km', value: r.id };
+      });
+      list.push({ label: 'Cancelar', value: null });
+      A.dialog({ title: '¿Qué carrera quieres enviar a Strava?', buttons: list, stack: true }).then(function (id) {
+        if (!id) return;
+        var run = runs.filter(function (r) { return r.id === id; })[0];
+        if (run) sendToStrava(run);
+      });
+    });
+  });
+
   function removeRun(run) {
     A.dialog({ title: '¿Eliminar esta carrera?', text: 'Se borrará de este dispositivo y no se podrá recuperar. Si quieres conservarla, exporta antes el GPX.',
       buttons: [{ label: 'Cancelar', value: null }, { label: 'Eliminar', value: true, danger: true }] })
