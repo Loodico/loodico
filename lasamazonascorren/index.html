@@ -152,16 +152,11 @@
   .site-foot h2 { margin: 0 0 16px; font-size: 1.1rem; font-weight: 500; color: var(--cream); }
   .social { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 14px clamp(12px, 5vw, 26px); }
   .social a { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .78rem; color: var(--cream); text-decoration: none; }
-  .social .ico { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .15s; }
+  .social .ico { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,.9); transition: transform .15s, background .15s; }
+  .social a:hover .ico { background: rgba(255,255,255,.12); }
   .social a:hover .ico { transform: translateY(-2px); }
   .social svg { width: 22px; height: 22px; fill: #fff; }
-  .s-ig .ico { background: linear-gradient(45deg, #f58529, #dd2a7b 55%, #8134af); }
-  .s-fb .ico { background: #1877f2; }
-  .s-tt .ico { background: #111; border: 1px solid rgba(255,255,255,.25); }
-  .s-wa .ico { background: #25a244; }
-  .wa-note { margin: 20px 0 0; font-size: .82rem; color: rgba(251,231,207,.85); }
-  .wa-note a { color: var(--gold-text); }
-  .legal-link { text-align: center; margin: 14px 0 0; font-size: .78rem; }
+  .legal-link { text-align: center; margin: 22px 0 0; font-size: .78rem; }
   .legal-link a { color: rgba(251,231,207,.7); text-decoration: none; }
   .legal-link a:hover { color: var(--cream); text-decoration: underline; }
 
@@ -264,7 +259,6 @@
     <a class="s-tt" href="https://www.tiktok.com/@lasamazonascorren" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><path d="M16.5 3c.4 2.2 1.8 3.7 4 4v3.2c-1.5 0-2.9-.4-4-1.1v6.2A6.3 6.3 0 1 1 10.2 9v3.3a3 3 0 1 0 2.2 2.9V3h4.1z"/></svg></span>TikTok</a>
     <a class="s-wa" href="https://api.whatsapp.com/send/?phone=%2B573142847059&amp;text=Hola+requiero+m%C3%A1s+informaci%C3%B3n+sobre+las+inscripciones&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span>WhatsApp</a>
   </nav>
-  <p class="wa-note">¿Preguntas sobre inscripciones? Escríbenos por <a href="https://api.whatsapp.com/send/?phone=%2B573142847059&amp;text=Hola+requiero+m%C3%A1s+informaci%C3%B3n+sobre+las+inscripciones&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">WhatsApp</a>.</p>
   <p class="legal-link"><a href="privacidad.html">Privacidad</a></p>
 </footer>
 
