@@ -274,3 +274,30 @@ body.history { background: #f4f2ef; color: #1b1b1b; }
 .btn-strava:hover { background: #e04800; }
 .modal-actions a.btn { text-decoration: none; }
 .modal { color: #fff; }
+.modal-actions.stack { flex-direction: column; }
+.modal-actions.stack .btn { justify-content: flex-start; text-align: left; border-radius: 12px; }
+.modal-actions.stack .btn:last-child { justify-content: center; }
+.h-top .btn-strava { color: #fff; }
+.import-row { margin: 22px 0 0; font-size: .88rem; color: #666; text-align: center; }
+.link-btn { color: #c2410c; text-decoration: underline; cursor: pointer; font-weight: 500; }
+@media (max-width: 400px) { .h-top .btn { font-size: .82rem; padding: 8px 10px; gap: 5px; } }
+.stat.pace .lbl { color: var(--gold); }
+.bigclock .tot { margin-top: 6px; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bigclock .tot span { color: #cfcfcf; }
+.d-hero { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; align-items: end; text-align: center; padding: 10px 0 18px; border-bottom: 1px solid #eee; }
+.d-hero .l { font-size: .85rem; color: #555; }
+.d-hero .v { font-family: var(--cond); font-weight: 700; font-size: 2.1rem; line-height: 1.05; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.d-hero .v small { font-size: .55em; font-weight: 600; color: #666; }
+.d-hero .main .l { color: #c2410c; font-weight: 600; }
+.d-hero .main .v { font-size: 3.4rem; color: #fc5200; }
+.d-hero .main .v small { color: #fc5200; }
+@media (max-width: 520px) {
+  .d-hero { grid-template-columns: 1fr 1fr; }
+  .d-hero .main { grid-column: 1 / -1; }
+}
+.d-grid .v { font-size: 1.25rem; }
+.total.pace .l { color: #c2410c; font-weight: 600; }
+.total.pace .v { color: #fc5200; }
+.runcard .m .p b { color: #fc5200; }
+.splits tr.best td { font-weight: 700; }
+.splits tr.best td:first-child::after { content: " ★"; color: #fc5200; }
