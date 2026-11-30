@@ -29,7 +29,7 @@
     font-family: Roboto, system-ui, sans-serif;
     color: #fff;
     background: var(--brown);
-    padding-bottom: calc(var(--bar-h) + 60px);
+    padding-bottom: 0;
   }
   a { color: inherit; }
 
@@ -133,19 +133,7 @@
   }
   .dots button.active { width: 18px; background: var(--gold); }
 
-  /* Floating buttons and results bar */
-  .fab {
-    position: fixed;
-    bottom: calc(var(--bar-h) + 6px);
-    width: 44px; height: 44px;
-    display: grid; place-items: center;
-    border-radius: 50%;
-    box-shadow: 0 2px 8px rgba(0,0,0,.35);
-    z-index: 10;
-  }
-  .fab svg { width: 22px; height: 22px; fill: #fff; }
-  .fab.ig { left: 14px; background: #e91e63; }
-  .fab.wa { right: 14px; background: #43a047; }
+  /* Results bar */
   .results {
     position: fixed;
     left: 0; right: 0; bottom: 0;
@@ -159,12 +147,33 @@
   }
   .results svg { width: 16px; height: 16px; fill: #1b1b1b; }
 
+  /* Footer: social links + privacy */
+  .site-foot { background: var(--brown-deep); padding: 28px 16px calc(var(--bar-h) + 84px); text-align: center; }
+  .site-foot h2 { margin: 0 0 16px; font-size: 1.1rem; font-weight: 500; color: var(--cream); }
+  .social { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 14px clamp(12px, 5vw, 26px); }
+  .social a { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .78rem; color: var(--cream); text-decoration: none; }
+  .social .ico { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .15s; }
+  .social a:hover .ico { transform: translateY(-2px); }
+  .social svg { width: 22px; height: 22px; fill: #fff; }
+  .s-ig .ico { background: linear-gradient(45deg, #f58529, #dd2a7b 55%, #8134af); }
+  .s-fb .ico { background: #1877f2; }
+  .s-tt .ico { background: #111; border: 1px solid rgba(255,255,255,.25); }
+  .s-wa .ico { background: #25a244; }
+  .wa-note { margin: 20px 0 0; font-size: .82rem; color: rgba(251,231,207,.85); }
+  .wa-note a { color: var(--gold-text); }
+  .legal-link { text-align: center; margin: 14px 0 0; font-size: .78rem; }
+  .legal-link a { color: rgba(251,231,207,.7); text-decoration: none; }
+  .legal-link a:hover { color: var(--cream); text-decoration: underline; }
+
   /* App links (bottom) */
   .applinks {
     position: fixed;
-    left: 50%; transform: translateX(-50%);
-    bottom: calc(var(--bar-h) + 8px);
-    display: flex; gap: 10px;
+    left: 0; right: 0;
+    bottom: var(--bar-h);
+    display: flex; justify-content: center; gap: 10px;
+    padding: 8px 12px;
+    background: rgba(45,21,10,.96);
+    border-top: 1px solid rgba(226,171,85,.35);
     z-index: 10;
   }
   .applinks a {
@@ -181,12 +190,9 @@
   .applinks a:hover { background: var(--brown); }
   .applinks a.primary { background: var(--gold); color: #1b1b1b; border-color: var(--gold); }
   .applinks svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  /* Con 3 botones no caben junto a Instagram/WhatsApp en el móvil: esos suben una fila */
   @media (max-width: 600px) {
-    .fab { bottom: calc(var(--bar-h) + 58px); }
     .applinks { gap: 8px; }
     .applinks a { min-width: 0; padding: 0 14px; }
-    body { padding-bottom: calc(var(--bar-h) + 110px); }
   }
   @media (max-width: 360px) { .applinks a { padding: 0 10px; gap: 5px; font-size: .85rem; } }
 
@@ -250,12 +256,18 @@
   <div class="dots" id="dots"></div>
 </section>
 
-<a class="fab ig" href="https://www.instagram.com/lasamazonascorren/" target="_blank" rel="noopener" aria-label="Instagram">
-  <svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 3.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4 5.3 5.3 4 8 3.9c1-.1 1.3-.1 4-.1zM12 2C9.3 2 8.9 2 7.9 2.1 4.3 2.2 2.2 4.3 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.1 3.6 2.2 5.7 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.6-.1 5.7-2.2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.1-3.6-2.2-5.7-5.8-5.8C15.1 2 14.7 2 12 2z"/></svg>
-</a>
-<a class="fab wa" href="https://api.whatsapp.com/send/?phone=%2B573142847059&text=Hola+requiero+m%C3%A1s+informaci%C3%B3n+sobre+las+inscripciones&type=phone_number&app_absent=0" target="_blank" rel="noopener" aria-label="WhatsApp">
-  <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
-</a>
+<footer class="site-foot">
+  <h2>Síguenos</h2>
+  <nav class="social" aria-label="Redes sociales">
+    <a class="s-ig" href="https://www.instagram.com/lasamazonascorren/" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 3.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4 5.3 5.3 4 8 3.9c1-.1 1.3-.1 4-.1zM12 2C9.3 2 8.9 2 7.9 2.1 4.3 2.2 2.2 4.3 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.1 3.6 2.2 5.7 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.6-.1 5.7-2.2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.1-3.6-2.2-5.7-5.8-5.8C15.1 2 14.7 2 12 2z"/></svg></span>Instagram</a>
+    <a class="s-fb" href="https://www.facebook.com/share/1N46uo66y9/?mibextid=wwXIfr" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v7h4v-7h3l.5-4h-3.5V9c0-.6.4-1 1-1z"/></svg></span>Facebook</a>
+    <a class="s-tt" href="https://www.tiktok.com/@lasamazonascorren" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><path d="M16.5 3c.4 2.2 1.8 3.7 4 4v3.2c-1.5 0-2.9-.4-4-1.1v6.2A6.3 6.3 0 1 1 10.2 9v3.3a3 3 0 1 0 2.2 2.9V3h4.1z"/></svg></span>TikTok</a>
+    <a class="s-wa" href="https://api.whatsapp.com/send/?phone=%2B573142847059&amp;text=Hola+requiero+m%C3%A1s+informaci%C3%B3n+sobre+las+inscripciones&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span>WhatsApp</a>
+  </nav>
+  <p class="wa-note">¿Preguntas sobre inscripciones? Escríbenos por <a href="https://api.whatsapp.com/send/?phone=%2B573142847059&amp;text=Hola+requiero+m%C3%A1s+informaci%C3%B3n+sobre+las+inscripciones&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">WhatsApp</a>.</p>
+  <p class="legal-link"><a href="privacidad.html">Privacidad</a></p>
+</footer>
+
 <nav class="applinks" aria-label="App de carreras">
   <a class="primary" href="correr.html?v=5"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>App</a>
   <a href="historial.html?v=5"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Historia</a>
