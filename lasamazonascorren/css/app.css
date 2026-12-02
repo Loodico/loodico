@@ -301,3 +301,11 @@ body.history { background: #f4f2ef; color: #1b1b1b; }
 .runcard .m .p b { color: #fc5200; }
 .splits tr.best td { font-weight: 700; }
 .splits tr.best td:first-child::after { content: " ★"; color: #fc5200; }
+.store-note { text-align: center; font-size: .75rem; color: #8a7a6d; margin: 18px 0 0; }
+.warn { background: #fff4e5; border: 1px solid #f5c27a; color: #7a4a00; border-radius: 12px; padding: 12px 14px; font-size: .88rem; line-height: 1.45; margin-top: 18px; }
+.warn a { color: #7a4a00; font-weight: 600; }
+.install { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; padding: 12px; margin-top: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.install img { width: 48px; height: 48px; border-radius: 12px; flex: none; }
+.install div { flex: 1; min-width: 0; font-size: .85rem; color: #555; line-height: 1.35; }
+.install b { display: block; color: #1b1b1b; font-size: .95rem; }
+.install .btn { padding: 10px 16px; }
