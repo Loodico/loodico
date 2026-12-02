@@ -12,15 +12,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=7">
+<style>.h-legal { text-align: center; padding: 0 16px 28px; font-size: .8rem; } .h-legal a { color: #8a7a6d; }</style>
 </head>
 <body class="history">
 <header class="h-top">
   <div class="in">
     <a class="brand" href="index.html"><img src="img/logo.png" alt=""><span>Las Amazonas Corren</span></a>
     <div class="sp"></div>
-    <button class="btn btn-strava" id="btnStravaTop" type="button" title="Enviar una carrera a Strava">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 17.9l-2.1-4.1h-3l5.1 10 5-10h-3zM10.2 2L3.3 15.3h4.1l2.8-5.3 2.8 5.3h4z"/></svg>Enviar a Strava
+    <button class="btn btn-strava" id="btnStravaTop" type="button" title="Descargar una carrera (GPX) para subirla a Strava">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar carrera
     </button>
     <input type="file" id="importFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden>
     <a class="btn btn-primary" href="correr.html">
@@ -29,9 +30,10 @@
   </div>
 </header>
 <div id="view"></div>
+<footer class="h-legal"><a href="privacidad.html">Privacidad</a></footer>
 
 <script src="lib/leaflet/leaflet.js"></script>
-<script src="js/common.js?v=5"></script>
-<script src="js/history.js?v=5"></script>
+<script src="js/common.js?v=7"></script>
+<script src="js/history.js?v=7"></script>
 </body>
 </html>
