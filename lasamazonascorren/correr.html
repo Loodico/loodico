@@ -6,16 +6,18 @@
 <title>Correr · Las Amazonas Corren</title>
 <meta name="description" content="Registra tu carrera con el GPS del teléfono y expórtala en GPX para Strava. Los datos se guardan solo en tu dispositivo.">
 <link rel="icon" type="image/png" href="img/favicon.png">
-<link rel="apple-touch-icon" href="img/favicon.png">
 <meta name="theme-color" content="#161616">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/app.css?v=7">
+<link rel="stylesheet" href="css/app.css?v=10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Amazonas">
 </head>
 <body class="tracker">
 <div class="app" id="app">
@@ -96,6 +98,7 @@
         <select id="setAcc"><option value="20">20 m</option><option value="35">35 m</option><option value="50">50 m</option><option value="80">80 m</option></select>
       </div>
       <div class="links">
+        <button class="btn btn-ghost" id="btnInstall" type="button">Añadir a pantalla de inicio</button>
         <a class="btn btn-ghost" href="historial.html">Mis carreras</a>
         <a class="btn btn-ghost" href="index.html">Inicio del club</a>
         <button class="btn btn-primary" id="btnCloseSheet" type="button">Listo</button>
@@ -106,7 +109,7 @@
 </div>
 
 <script src="lib/leaflet/leaflet.js"></script>
-<script src="js/common.js?v=7"></script>
-<script src="js/tracker.js?v=7"></script>
+<script src="js/common.js?v=10"></script>
+<script src="js/tracker.js?v=10"></script>
 </body>
 </html>
