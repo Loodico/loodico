@@ -39,6 +39,7 @@
         return (list || []).sort(function (a, b) { return b.start - a.start; });
       });
     },
+    countRuns: function () { return tx('runs', 'readonly', function (s) { return s.count(); }); },
     deleteRun: function (id) { return tx('runs', 'readwrite', function (s) { return s.delete(id); }); },
     setState: function (k, v) { return tx('state', 'readwrite', function (s) { return s.put(v, k); }); },
     getState: function (k) { return tx('state', 'readonly', function (s) { return s.get(k); }); },
@@ -312,7 +313,7 @@
       var row = document.createElement('div'); row.className = 'modal-actions' + (opts.stack ? ' stack' : '');
       (opts.buttons || [{ label: 'Aceptar', value: true, primary: true }]).forEach(function (b) {
         var btn = document.createElement(b.href ? 'a' : 'button');
-        if (b.href) { btn.href = b.href; btn.target = '_blank'; btn.rel = 'noopener'; } else btn.type = 'button';
+        if (b.href) { btn.href = b.href; if (!b.self) { btn.target = '_blank'; btn.rel = 'noopener'; } } else btn.type = 'button';
         btn.textContent = b.label;
         btn.className = 'btn ' + (b.primary ? 'btn-primary' : b.danger ? 'btn-danger' : 'btn-ghost');
         btn.onclick = function () {
@@ -341,11 +342,92 @@
     setTimeout(function () { t.remove(); }, (ms || 2600) + 400);
   }
 
+  /* Pide al navegador que no borre los datos de esta web por falta de espacio */
+  function keepStorage() {
+    try { if (navigator.storage && navigator.storage.persist) return navigator.storage.persist().catch(function () { return false; }); } catch (e) {}
+    return Promise.resolve(false);
+  }
+  /* Navegadores dentro de otras apps (Instagram, Facebook, etc.) pueden borrar los datos al cerrarse */
+  function inAppBrowser() {
+    var ua = navigator.userAgent || '';
+    var m = ua.match(/FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|Twitter|LinkedInApp|GSA\//);
+    return m ? m[0].replace('/', '') : null;
+  }
+  /* Aviso para salir del navegador interno de Instagram/Facebook/etc. hacia Safari o Chrome */
+  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function externalUrl() {
+    var url = location.href.split('#')[0];
+    if (isIOS()) return 'x-safari-' + url;                     // abre Safari (iOS 17 o más reciente)
+    if (/Android/i.test(navigator.userAgent)) {
+      return 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+    }
+    return url;
+  }
+  function inAppNotice(force) {
+    var app = inAppBrowser();
+    if (!app) return Promise.resolve(null);
+    if (!force) { try { if (sessionStorage.getItem('amz-inapp-ok')) return Promise.resolve(null); } catch (e) {} }
+    var ios = isIOS();
+    var browser = ios ? 'Safari' : 'Chrome';
+    return dialog({
+      title: 'Abre la app en ' + browser,
+      text: 'Estás dentro del navegador de ' + app + '. Ese navegador borra tus carreras al cerrarse, por eso solo ves la última.\n\n' +
+        'Pulsa “Abrir en ' + browser + '”. Si no funciona, toca ⋯ (arriba a la derecha) › “Abrir en navegador externo”.\n\n' +
+        'Mejor aún: ya en ' + browser + ', instálala en tu pantalla de inicio (' + (ios ? 'Compartir ↑ › “Añadir a pantalla de inicio”' : 'menú ⋮ › “Añadir a pantalla de inicio”') +
+        ') y ábrela siempre desde ese icono, no desde Instagram.',
+      buttons: [
+        { label: 'Abrir en ' + browser, value: 'open', primary: true, href: externalUrl(), self: true },
+        { label: 'Copiar enlace', value: 'copy' },
+        { label: 'Seguir aquí (no se guardarán bien)', value: 'stay' }
+      ],
+      stack: true
+    }).then(function (v) {
+      if (v === 'copy') {
+        var url = location.href.split('#')[0];
+        var done = function () { toast('Enlace copiado. Pégalo en ' + browser + '.', 3500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { toast(url, 6000); });
+        else toast(url, 6000);
+      }
+      if (v === 'stay') { try { sessionStorage.setItem('amz-inapp-ok', '1'); } catch (e) {} }
+      return v;
+    });
+  }
+
+  /* ---------- App en la pantalla de inicio ---------- */
+  function isStandalone() {
+    return navigator.standalone === true || (global.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  }
+  var installEvent = null;
+  global.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvent = e; });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    global.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  function installHelp() {
+    if (installEvent) {           // Android / Chrome: muestra el diálogo de instalación del sistema
+      var ev = installEvent; installEvent = null;
+      ev.prompt();
+      return ev.userChoice.catch(function () {});
+    }
+    var ios = isIOS();
+    var steps = ios
+      ? '1. Abre esta página en Safari.\n2. Pulsa Compartir (el cuadrado con la flecha ↑).\n3. Elige “Añadir a pantalla de inicio” y pulsa “Añadir”.'
+      : '1. Abre esta página en Chrome.\n2. Pulsa el menú ⋮ (arriba a la derecha).\n3. Elige “Añadir a pantalla de inicio” o “Instalar app”.';
+    return dialog({
+      title: 'Añadir a la pantalla de inicio',
+      text: steps + '\n\nDespués abre la app siempre desde ese icono: así todas tus carreras se guardan en el mismo sitio.' +
+        (ios ? '\n\nOjo: en iPhone la app del icono y Safari guardan las carreras por separado. Si tienes carreras en Safari que quieres conservar, descárgalas antes e impórtalas en la app.' : ''),
+      buttons: [{ label: 'Entendido', value: true, primary: true }]
+    });
+  }
+
+  // Si el navegador muestra la página desde su caché al volver atrás, se recarga para no usar datos viejos
+  global.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+
   global.Amz = {
     Store: Store, hav: hav, analyze: analyze, ElevationGain: ElevationGain, MOVING_SPEED: MOVING_SPEED,
     fmtClock: fmtClock, fmtDuration: fmtDuration, fmtNum: fmtNum, fmtKm: fmtKm, fmtKmh: fmtKmh, fmtPace: fmtPace,
     fmtDate: fmtDate, fmtDateShort: fmtDateShort, defaultName: defaultName,
     toGPX: toGPX, parseGPX: parseGPX, buildRun: buildRun, exportGPX: exportGPX, downloadGPX: downloadGPX,
-    getSettings: getSettings, saveSettings: saveSettings, dialog: dialog, toast: toast
+    getSettings: getSettings, saveSettings: saveSettings, keepStorage: keepStorage, inAppBrowser: inAppBrowser, inAppNotice: inAppNotice, isStandalone: isStandalone, installHelp: installHelp, dialog: dialog, toast: toast
   };
 })(window);

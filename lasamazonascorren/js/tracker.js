@@ -210,6 +210,10 @@
 
   /* ---------- Acciones ---------- */
   function start() {
+    if (A.inAppBrowser()) {
+      var ok = false; try { ok = !!sessionStorage.getItem('amz-inapp-ok'); } catch (e) {}
+      if (!ok) { A.inAppNotice(true).then(function (v) { if (v === 'stay') start(); }); return; }
+    }
     var now = Date.now();
     S.status = 'running'; S.start = now; S.pausedTotal = 0; S.points = []; S.seg = 0; S.newSeg = true;
     S.last = null; S.distance = 0; S.movingAccum = 0; S.shownMoving = 0; S.eg = new A.ElevationGain();
@@ -260,7 +264,13 @@
     var pts = S.points.map(function (p) { return { lat: p.lat, lon: p.lon, ele: p.ele, t: p.t, s: p.s }; });
     var run = A.buildRun(pts, { start: S.start, end: end, source: 'gps' });
     if (!settings.autoPause) run.movingTime = end - S.start - S.pausedTotal;
-    A.Store.saveRun(run).then(function () {
+    var before = 0;
+    A.Store.countRuns().then(function (n) { before = n || 0; return A.Store.saveRun(run); }).then(function () {
+      return A.Store.countRuns();
+    }).then(function (after) {
+      // Comprobación: el historial debe tener una carrera más que antes
+      if (after !== before + 1) throw new Error('El historial tenía ' + before + ' carreras y ahora tiene ' + after + '. Avísanos de este error.');
+    }).then(function () {
       // La carrera ya está guardada: se marca como terminada ANTES de salir de la página,
       // para que el guardado automático al cerrar no la vuelva a dejar "sin terminar".
       S.status = 'idle';
@@ -362,6 +372,8 @@
   }
   ['setAuto', 'setWake', 'setVoice', 'setAcc'].forEach(function (id) { $(id).addEventListener('change', onSetting); });
   $('btnSettings').addEventListener('click', openSheet);
+  if (A.isStandalone()) $('btnInstall').hidden = true;
+  $('btnInstall').addEventListener('click', function () { closeSheet(); A.installHelp(); });
   $('btnCloseSheet').addEventListener('click', closeSheet);
   $('sheetBack').addEventListener('click', function (e) { if (e.target === $('sheetBack')) closeSheet(); });
 
@@ -381,11 +393,12 @@
 
   /* ---------- Inicio ---------- */
   initMap();
+  A.keepStorage();
   setButtons();
   render();
   setInterval(render, 250);
   startWatch();
-  A.Store.getState('active').then(function (st) {
+  A.inAppNotice().then(function () { return A.Store.getState('active'); }).then(function (st) {
     if (!st || !st.points) return;
     // Limpieza: si esa carrera "sin terminar" ya está guardada en el historial, no se ofrece de nuevo.
     return A.Store.allRuns().then(function (runs) {

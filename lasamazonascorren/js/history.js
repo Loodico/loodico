@@ -60,9 +60,18 @@
         });
         html += '</div>';
       }
+      if (!A.isStandalone() && !A.inAppBrowser()) {
+        html += '<div class="install"><img src="img/icon-192.png" alt=""><div><b>Instala la app</b><span>Ábrela siempre desde tu pantalla de inicio y tus carreras quedarán juntas.</span></div>' +
+          '<button class="btn btn-primary" id="btnInstall" type="button">Instalar</button></div>';
+      }
+      html += storageNote(runs.length);
       html += '<p class="import-row"><label for="importFile" class="link-btn">Importar un archivo GPX</label> que ya tengas (de un reloj u otra app).</p>';
       html += '</main>';
       view.innerHTML = html;
+      var bi = document.getElementById('btnInstall');
+      if (bi) bi.onclick = function () { A.installHelp(); };
+      var io = document.getElementById('inappOpen');
+      if (io) io.onclick = function (e) { e.preventDefault(); A.inAppNotice(true); };
       window.scrollTo(0, 0);
     }).catch(showError);
   }
@@ -335,6 +344,14 @@
     });
   });
 
+  function storageNote(n) {
+    var app = A.inAppBrowser();
+    var standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var where = app ? 'el navegador de ' + app : standalone ? 'la app de la pantalla de inicio' : 'este navegador';
+    var html = '<p class="store-note">' + n + (n === 1 ? ' carrera guardada' : ' carreras guardadas') + ' en ' + where + ' · ' + esc(location.host || 'archivo local') + '</p>';
+    if (app) html = '<div class="warn">Estás en el navegador interno de ' + app + ', que borra tus carreras al cerrarse. <a href="#" id="inappOpen">Abrir en Safari o Chrome</a>.</div>' + html;
+    return html;
+  }
   function showError(e) {
     view.innerHTML = '<main class="h-main"><div class="empty"><h2>No se pudieron leer tus carreras</h2><p>' + esc(e && e.message || e) +
       '</p><p>Si estás en modo incógnito, el navegador puede bloquear el almacenamiento local.</p></div></main>';
@@ -344,6 +361,8 @@
     var m = location.hash.match(/^#\/run\/(.+)$/);
     if (m) renderRun(decodeURIComponent(m[1])); else renderList();
   }
+  A.keepStorage();
+  A.inAppNotice();
   window.addEventListener('hashchange', route);
   route();
 })();
