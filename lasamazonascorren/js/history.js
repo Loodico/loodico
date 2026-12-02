@@ -97,21 +97,19 @@
         '<div class="panel"><h2>Parciales por km</h2>' + splitsTable(a.splits) + '</div>' +
         '</div>' +
         '<div class="d-actions">' +
-        '<button class="btn btn-strava" id="btnStrava"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 17.9l-2.1-4.1h-3l5.1 10 5-10h-3zM10.2 2L3.3 15.3h4.1l2.8-5.3 2.8 5.3h4z"/></svg>Enviar a Strava</button>' +
-        '<button class="btn btn-ghost" id="btnGpx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar GPX</button>' +
+        '<button class="btn btn-strava" id="btnStrava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargar carrera</button>' +
         '<button class="btn btn-danger" id="btnDelete">Eliminar</button>' +
         '</div>' +
-        '<div class="panel howto"><h2>Cómo enviar a Strava</h2>' +
-        '<ol><li>Pulsa <b>Enviar a Strava</b>: se guarda el archivo .gpx en tus descargas.</li>' +
-        '<li>Pulsa <b>Abrir Strava</b>. Se abre la página para subir actividades (inicia sesión si te lo pide).</li>' +
-        '<li>Pulsa <b>Elegir archivos</b>, selecciona el .gpx descargado y luego <b>Guardar y ver</b>.</li></ol>' +
-        '<p style="margin:10px 0 0">En el teléfono, la app de Strava no puede importar archivos: la subida se hace en el navegador. Si Strava te manda a su app, abre el enlace en el navegador y activa “Ver versión de escritorio”.</p></div>' +
+        '<div class="panel howto"><h2>Cómo subir la carrera a Strava</h2>' +
+        '<ol><li>Pulsa <b>Descargar carrera</b>: se guarda el archivo .gpx (en iPhone, pulsa “Descargar” si Safari lo pregunta).</li>' +
+        '<li>Pulsa <b>Abrir Strava</b>. En el teléfono, pide la versión de escritorio: en iPhone “aA” › “Solicitar sitio web de escritorio”; en Android menú ⋮ › “Sitio de escritorio”.</li>' +
+        '<li>Inicia sesión, pulsa <b>Elegir archivos</b>, elige el .gpx de Descargas y luego <b>Guardar y ver</b>.</li></ol>' +
+        '<p style="margin:10px 0 0">La app de Strava no permite importar archivos; por eso la subida se hace en la web. La actividad aparece después en la app.</p></div>' +
         '</main>';
       view.innerHTML = html;
       window.scrollTo(0, 0);
       drawMap(run);
       drawElevation(a, run);
-      document.getElementById('btnGpx').onclick = function () { A.exportGPX(run); };
       document.getElementById('btnStrava').onclick = function () { sendToStrava(run); };
       document.getElementById('btnRename').onclick = function () { rename(run); };
       document.getElementById('btnDelete').onclick = function () { removeRun(run); };
@@ -256,11 +254,26 @@
       });
   }
   var STRAVA_UPLOAD = 'https://www.strava.com/upload/select';
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var IS_MOBILE = IS_IOS || /Android/i.test(navigator.userAgent);
   function sendToStrava(run) {
     var name = A.downloadGPX(run);
+    var text;
+    if (IS_IOS) {
+      text = 'Si Safari pregunta, pulsa “Descargar”: el archivo “' + name + '” queda en Archivos › Descargas.\n\n' +
+        'Después pulsa Abrir Strava y en la web de Strava:\n' +
+        '1. Pulsa “aA” en la barra de direcciones › “Solicitar sitio web de escritorio”.\n' +
+        '2. Inicia sesión si te lo pide.\n' +
+        '3. Pulsa “Elegir archivos” › “Explorar” › Descargas y elige el archivo.\n' +
+        '4. Pulsa “Guardar y ver”. En unos segundos aparece también en la app de Strava.';
+    } else if (IS_MOBILE) {
+      text = 'Se descargó “' + name + '”.\n\nPulsa Abrir Strava. En el menú ⋮ del navegador activa “Sitio de escritorio”, inicia sesión, pulsa “Elegir archivos”, elige el archivo de Descargas y pulsa “Guardar y ver”.';
+    } else {
+      text = 'Se descargó “' + name + '”.\n\nPulsa Abrir Strava, luego “Elegir archivos”, selecciona ese archivo de tus descargas y pulsa “Guardar y ver”.';
+    }
     A.dialog({
       title: 'Archivo listo para Strava',
-      text: 'Se descargó “' + name + '”.\n\nAhora pulsa Abrir Strava, luego Elegir archivos, selecciona ese archivo de tus descargas y pulsa Guardar y ver.',
+      text: text,
       buttons: [{ label: 'Cerrar', value: null }, { label: 'Abrir Strava', value: 'open', primary: true, href: STRAVA_UPLOAD }]
     });
   }
@@ -280,7 +293,7 @@
         return { label: r.name + ' · ' + A.fmtDateShort(r.start) + ' · ' + A.fmtKm(r.distance) + ' km', value: r.id };
       });
       list.push({ label: 'Cancelar', value: null });
-      A.dialog({ title: '¿Qué carrera quieres enviar a Strava?', buttons: list, stack: true }).then(function (id) {
+      A.dialog({ title: '¿Qué carrera quieres descargar?', buttons: list, stack: true }).then(function (id) {
         if (!id) return;
         var run = runs.filter(function (r) { return r.id === id; })[0];
         if (run) sendToStrava(run);
