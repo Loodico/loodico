@@ -266,6 +266,7 @@
   var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var IS_MOBILE = IS_IOS || /Android/i.test(navigator.userAgent);
   function sendToStrava(run) {
+    if (A.isApp()) { sendToStravaApp(run); return; }
     var name = A.downloadGPX(run);
     var text;
     if (IS_IOS) {
@@ -285,6 +286,18 @@
       text: text,
       buttons: [{ label: 'Cerrar', value: null }, { label: 'Abrir Strava', value: 'open', primary: true, href: STRAVA_UPLOAD }]
     });
+  }
+  /* App Android: el GPX se guarda en Descargas y Strava se abre en el navegador del teléfono */
+  function sendToStravaApp(run) {
+    var name = A.downloadGPX(run);
+    A.dialog({
+      title: 'Archivo listo para Strava',
+      text: 'Se guardó “' + name + '” en la carpeta Descargas del teléfono.\n\n' +
+        'Pulsa Abrir Strava (se abre en Chrome). En el menú ⋮ activa “Sitio de escritorio”, inicia sesión, pulsa “Elegir archivos”, elige el archivo de Descargas y pulsa “Guardar y ver”.\n\n' +
+        'También puedes enviarlo por WhatsApp, Drive o correo con Compartir.',
+      buttons: [{ label: 'Compartir', value: 'share' }, { label: 'Abrir Strava', value: 'open', primary: true, href: STRAVA_UPLOAD }],
+      stack: true
+    }).then(function (v) { if (v === 'share') A.exportGPX(run); });
   }
   /* Botón superior: envía la carrera abierta o deja elegir una */
   var currentRun = null;
@@ -347,8 +360,8 @@
   function storageNote(n) {
     var app = A.inAppBrowser();
     var standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    var where = app ? 'el navegador de ' + app : standalone ? 'la app de la pantalla de inicio' : 'este navegador';
-    var html = '<p class="store-note">' + n + (n === 1 ? ' carrera guardada' : ' carreras guardadas') + ' en ' + where + ' · ' + esc(location.host || 'archivo local') + '</p>';
+    var where = A.isApp() ? 'la app de este teléfono' : app ? 'el navegador de ' + app : standalone ? 'la app de la pantalla de inicio' : 'este navegador';
+    var html = '<p class="store-note">' + n + (n === 1 ? ' carrera guardada' : ' carreras guardadas') + ' en ' + where + (A.isApp() ? '' : ' · ' + esc(location.host || 'archivo local')) + '</p>';
     if (app) html = '<div class="warn">Estás en el navegador interno de ' + app + ', que borra tus carreras al cerrarse. <a href="#" id="inappOpen">Abrir en Safari o Chrome</a>.</div>' + html;
     return html;
   }

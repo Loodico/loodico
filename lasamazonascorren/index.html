@@ -147,6 +147,12 @@
   .results svg { width: 16px; height: 16px; fill: #1b1b1b; }
 
   /* Footer: social links + privacy */
+  .getapp { background: var(--brown); padding: 26px 16px 4px; text-align: center; }
+  .getapp a { display: inline-flex; align-items: center; gap: 12px; text-align: left; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); border-radius: 16px; padding: 12px 18px 12px 12px; color: var(--cream); text-decoration: none; max-width: 420px; }
+  .getapp a:hover { background: rgba(255,255,255,.14); }
+  .getapp img { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+  .getapp b { display: block; font-size: 1.05rem; color: var(--gold-text); }
+  .getapp span { font-size: .88rem; line-height: 1.35; }
   .site-foot { background: var(--brown-deep); padding: 28px 16px calc(var(--bar-h) + 84px); text-align: center; }
   .site-foot h2 { margin: 0 0 16px; font-size: 1.1rem; font-weight: 500; color: var(--cream); }
   .social { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 14px clamp(12px, 5vw, 26px); }
@@ -255,6 +261,10 @@
   <div class="dots" id="dots"></div>
 </section>
 
+<section class="getapp">
+  <a href="android.html"><img src="img/icon-192.png" alt=""><span><b>App para Android</b>Graba tus carreras con la pantalla bloqueada. Descárgala aquí.</span></a>
+</section>
+
 <footer class="site-foot">
   <h2>Síguenos</h2>
   <nav class="social" aria-label="Redes sociales">
@@ -267,8 +277,8 @@
 </footer>
 
 <nav class="applinks" aria-label="App de carreras">
-  <a class="primary" href="correr.html?v=10"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>App</a>
-  <a href="historial.html?v=10"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Historia</a>
+  <a class="primary" href="correr.html?v=11"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>App</a>
+  <a href="historial.html?v=11"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Historia</a>
   <a href="galeria.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Galería</a>
 </nav>
 <a class="results" href="https://my.raceresult.com/382293/participants" target="_blank" rel="noopener">

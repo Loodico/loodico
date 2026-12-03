@@ -19,6 +19,7 @@
     nextKm: 1000, kmMovStart: 0
   };
   var fix = null;          // última posición recibida (aunque no se grabe)
+  var N = window.AmzNative && window.AmzNative.isApp ? window.AmzNative : null;   // app Android
   var watchId = null, wakeLock = null, lastPersist = 0, wasHidden = false;
 
   /* ---------- Mapa ---------- */
@@ -61,13 +62,18 @@
 
   /* ---------- GPS ---------- */
   function startWatch() {
+    if (N) { N.gps.start(S.status === 'idle' ? 'fg' : 'bg', onPos, onPosErr); return; }
     if (!('geolocation' in navigator)) { gpsMsg(0, 'Este navegador no tiene GPS.'); return; }
     if (!window.isSecureContext) { gpsMsg(0, 'El GPS necesita que la página se abra con https://'); }
     if (watchId != null) return;
     watchId = navigator.geolocation.watchPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
   }
   function onPosErr(err) {
-    if (err.code === 1) gpsMsg(0, 'Permiso de ubicación denegado. Actívalo en los ajustes del navegador.');
+    if (err.code === 1 && N) {
+      gpsMsg(0, 'Sin permiso de ubicación. Toca aquí para activarlo en Ajustes.');
+      $('gpsbar').onclick = function () { N.openSettings(); };
+    }
+    else if (err.code === 1) gpsMsg(0, 'Permiso de ubicación denegado. Actívalo en los ajustes del navegador.');
     else if (err.code === 3) gpsMsg(fix ? 1 : 0, 'Señal GPS débil… sigue buscando');
     else gpsMsg(0, 'No se pudo obtener la ubicación.');
   }
@@ -204,7 +210,7 @@
     $('btnPause').hidden = S.status !== 'running';
     $('btnStop').hidden = S.status !== 'paused';
     $('btnResume').hidden = S.status !== 'paused';
-    $('hint').textContent = S.status === 'idle' ? 'Mantén esta pantalla abierta mientras corres'
+    $('hint').textContent = S.status === 'idle' ? (N ? 'Puedes bloquear la pantalla mientras corres' : 'Mantén esta pantalla abierta mientras corres')
       : S.status === 'paused' ? 'Pulsa ■ para terminar y guardar' : '';
   }
 
@@ -220,7 +226,7 @@
     S.nextKm = 1000; S.kmMovStart = 0;
     follow = true;
     if (fix && now - fix.t < 15000) record(Object.assign({}, fix, { t: now }));
-    setButtons(); render(); keepAwake(); persist(true);
+    setButtons(); render(); keepAwake(); persist(true); startWatch();
     if (navigator.vibrate) navigator.vibrate(80);
   }
   function pause() {
@@ -233,7 +239,7 @@
     S.pausedTotal += now - S.pausedAt;
     S.status = 'running'; S.seg++; S.newSeg = true;
     if (fix && now - fix.t < 15000) record(Object.assign({}, fix, { t: now }));
-    setButtons(); render(); keepAwake(); persist(true);
+    setButtons(); render(); keepAwake(); persist(true); startWatch();
   }
   function stop() {
     var enough = S.points.length >= 2 && S.distance >= 20;
@@ -287,6 +293,7 @@
     S.status = 'idle'; S.points = []; S.last = null; S.distance = 0; S.movingAccum = 0; S.shownMoving = 0;
     S.eg = new A.ElevationGain();
     drawTrack(); setButtons(); render(); releaseWake();
+    if (N) N.gps.start('fg', onPos, onPosErr);
     A.Store.delState('active').catch(function () {});
   }
 
@@ -333,7 +340,7 @@
     if (document.hidden) { wasHidden = S.status === 'running'; persist(true); return; }
     if (S.status === 'running') {
       keepAwake();
-      if (wasHidden) A.toast('Si la pantalla estuvo bloqueada, puede faltar parte del recorrido.', 3500);
+      if (wasHidden && !N) A.toast('Si la pantalla estuvo bloqueada, puede faltar parte del recorrido.', 3500);
     }
     wasHidden = false;
   });
@@ -373,6 +380,19 @@
   ['setAuto', 'setWake', 'setVoice', 'setAcc'].forEach(function (id) { $(id).addEventListener('change', onSetting); });
   $('btnSettings').addEventListener('click', openSheet);
   if (A.isStandalone()) $('btnInstall').hidden = true;
+  if (!N && /Android/i.test(navigator.userAgent)) {   // web en Android: ofrecer la app que graba con la pantalla bloqueada
+    var links = document.querySelector('.sheet .links');
+    var a = document.createElement('a');
+    a.className = 'btn btn-primary'; a.href = 'android.html'; a.textContent = 'Descargar la app Android';
+    links.insertBefore(a, links.firstChild);
+    $('setWake').closest('.row').querySelector('small').textContent = 'Recomendado. Con la pantalla bloqueada el navegador deja de recibir el GPS. La app Android sí graba con la pantalla bloqueada.';
+  }
+  if (N) {
+    $('setWake').closest('.row').querySelector('small').textContent = 'No hace falta en la app: el GPS sigue grabando con la pantalla bloqueada.';
+    if (!('speechSynthesis' in window)) $('setVoice').closest('.row').hidden = true;
+    var note = document.querySelector('.sheet .note');
+    if (note) note.firstChild.textContent = 'Tus carreras se guardan solo en este teléfono, dentro de la app. Si desinstalas la app se pierden, así que descarga el GPX de las que quieras conservar. ';
+  }
   $('btnInstall').addEventListener('click', function () { closeSheet(); A.installHelp(); });
   $('btnCloseSheet').addEventListener('click', closeSheet);
   $('sheetBack').addEventListener('click', function (e) { if (e.target === $('sheetBack')) closeSheet(); });

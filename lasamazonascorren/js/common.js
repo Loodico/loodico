@@ -258,6 +258,13 @@
   function exportGPX(run) {
     var xml = toGPX(run);
     var name = fileNameFor(run);
+    var N = global.AmzNative;
+    if (N && N.isApp) {           // App Android: menú de compartir del sistema
+      return N.shareFile(name, xml, run.name).catch(function (err) {
+        if (err && /cancel/i.test(err.message || '')) return;
+        download(new Blob([xml], { type: 'application/gpx+xml' }), name);
+      });
+    }
     var blob = new Blob([xml], { type: 'application/gpx+xml' });
     var file = null;
     try { file = new File([blob], name, { type: 'application/gpx+xml' }); } catch (e) { /* navegador antiguo */ }
@@ -278,6 +285,13 @@
     return name;
   }
   function download(blob, name) {
+    var N = global.AmzNative;
+    if (N && N.isApp) {           // App Android: se guarda en la carpeta Descargas del teléfono
+      blob.text().then(function (txt) { return N.saveFile(name, txt); })
+        .then(function (where) { toast('Guardado en ' + where + ': ' + name, 3500); })
+        .catch(function (e) { dialog({ title: 'No se pudo guardar el archivo', text: String(e && e.message || e) }); });
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url; a.download = name;
@@ -286,7 +300,8 @@
   }
 
   /* ---------- Ajustes ---------- */
-  var DEFAULTS = { autoPause: true, wakeLock: true, maxAccuracy: 35, voiceKm: false };
+  // En la app Android el GPS sigue con la pantalla bloqueada, así que no hace falta mantenerla encendida
+  var DEFAULTS = { autoPause: true, wakeLock: !(global.AmzNative && global.AmzNative.isApp), maxAccuracy: 35, voiceKm: false };
   function getSettings() {
     try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('amazonas-ajustes') || '{}')); }
     catch (e) { return Object.assign({}, DEFAULTS); }
@@ -394,12 +409,13 @@
   }
 
   /* ---------- App en la pantalla de inicio ---------- */
+  function isApp() { return !!(global.AmzNative && global.AmzNative.isApp); }
   function isStandalone() {
-    return navigator.standalone === true || (global.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    return isApp() || navigator.standalone === true || (global.matchMedia && matchMedia('(display-mode: standalone)').matches);
   }
   var installEvent = null;
   global.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvent = e; });
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  if (!isApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     global.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
   function installHelp() {
@@ -428,6 +444,6 @@
     fmtClock: fmtClock, fmtDuration: fmtDuration, fmtNum: fmtNum, fmtKm: fmtKm, fmtKmh: fmtKmh, fmtPace: fmtPace,
     fmtDate: fmtDate, fmtDateShort: fmtDateShort, defaultName: defaultName,
     toGPX: toGPX, parseGPX: parseGPX, buildRun: buildRun, exportGPX: exportGPX, downloadGPX: downloadGPX,
-    getSettings: getSettings, saveSettings: saveSettings, keepStorage: keepStorage, inAppBrowser: inAppBrowser, inAppNotice: inAppNotice, isStandalone: isStandalone, installHelp: installHelp, dialog: dialog, toast: toast
+    getSettings: getSettings, saveSettings: saveSettings, keepStorage: keepStorage, inAppBrowser: inAppBrowser, inAppNotice: inAppNotice, isStandalone: isStandalone, isApp: isApp, installHelp: installHelp, dialog: dialog, toast: toast
   };
 })(window);

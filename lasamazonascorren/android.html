@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App Android · Las Amazonas Corren</title>
+<meta name="description" content="Descarga la app de Las Amazonas Corren para Android: graba tus carreras con el GPS aunque bloquees la pantalla.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="theme-color" content="#5a2c17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=11">
+<style>
+  .dl { max-width: 720px; margin: 0 auto; padding: 22px 16px 64px; line-height: 1.6; }
+  .dl .hero { display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .dl .hero img { width: 76px; height: 76px; border-radius: 18px; flex: none; }
+  .dl h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 2px; line-height: 1.2; }
+  .dl .hero p { margin: 0; color: #555; font-size: .95rem; }
+  .dl .get { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 6px; }
+  .dl .get .btn { font-size: 1.05rem; padding: 0 22px; min-height: 50px; }
+  .dl .meta { color: #6d6d6d; font-size: .85rem; }
+  .dl h2 { font-size: 1.15rem; font-weight: 600; margin: 30px 0 8px; color: var(--brown); }
+  .dl ol { padding-left: 0; list-style: none; counter-reset: s; margin: 0; }
+  .dl ol > li { counter-increment: s; position: relative; padding: 12px 14px 12px 52px; background: #fff; border-radius: 12px; margin: 0 0 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .dl ol > li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #1b1b1b; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+  .dl li b { color: #1b1b1b; }
+  .dl p, .dl li { color: #2b2b2b; }
+  .dl .tip { background: #fff7ea; border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .dl .why { padding-left: 20px; }
+  .dl .why li { margin: 4px 0; }
+  .dl a:not(.btn) { color: #a5520f; }
+  .dl .ios { margin-top: 30px; font-size: .92rem; color: #555; }
+</style>
+</head>
+<body class="history">
+<header class="h-top">
+  <div class="in">
+    <a class="brand" href="index.html"><img src="img/logo.png" alt=""><span>Las Amazonas Corren</span></a>
+    <div class="sp"></div>
+    <a class="btn btn-ghost" href="index.html">Inicio</a>
+  </div>
+</header>
+
+<main class="dl">
+  <div class="hero">
+    <img src="img/icon-192.png" alt="">
+    <div>
+      <h1>App para Android</h1>
+      <p>Graba tus carreras con el GPS aunque bloquees la pantalla. Tus carreras se quedan en tu teléfono.</p>
+    </div>
+  </div>
+
+  <div class="get">
+    <a class="btn btn-primary" id="dlBtn" href="app/amazonas-corren.apk" download>Descargar la app (APK)</a>
+    <span class="meta">Versión 1.0 · 8 MB · Android 7 o más reciente</span>
+  </div>
+
+  <h2>Cómo instalarla</h2>
+  <ol>
+    <li>Abre esta página <b>en el teléfono Android</b> con Chrome y pulsa <b>Descargar la app</b>. Si Chrome avisa que el archivo puede ser dañino, pulsa <b>Descargar de todas formas</b>.</li>
+    <li>Cuando termine, toca <b>Abrir</b> en el aviso de descarga (o búscalo en la app <b>Archivos › Descargas</b>: “amazonas-corren.apk”).</li>
+    <li>Si aparece “Por tu seguridad, el teléfono no puede instalar apps desconocidas”, pulsa <b>Ajustes</b>, activa <b>Permitir de esta fuente</b> y vuelve atrás.</li>
+    <li>Pulsa <b>Instalar</b>. Si Google Play Protect pregunta, elige <b>Más detalles › Instalar de todas formas</b>. Es normal: la app no viene de Play Store.</li>
+    <li>Abre <b>Amazonas Corren</b>. Al pulsar <b>Iniciar</b> por primera vez, permite la ubicación (<b>Mientras se usa la app</b>, ubicación <b>precisa</b>) y las notificaciones.</li>
+  </ol>
+
+  <div class="tip"><b>Mientras corres</b> verás una notificación fija “Grabando tu carrera”. Así sabes que el GPS sigue activo con la pantalla bloqueada. Desaparece al terminar la carrera.</div>
+
+  <h2>Si se corta la grabación</h2>
+  <p>Algunos teléfonos (Xiaomi, Samsung, Huawei, Oppo…) cierran apps para ahorrar batería. Si ves huecos en el recorrido:</p>
+  <ul class="why">
+    <li>Mantén pulsado el icono de la app › <b>Información de la app</b> › <b>Batería</b> › elige <b>Sin restricciones</b>.</li>
+    <li>No desactives el modo de ubicación ni el ahorro de batería extremo durante la carrera.</li>
+  </ul>
+
+  <h2>Actualizar la app</h2>
+  <p>Descarga de nuevo el archivo desde esta página e instálalo encima. Tus carreras se conservan.</p>
+
+  <h2>¿Ya usabas la web?</h2>
+  <p>La app guarda sus carreras aparte. Para pasar carreras de la web a la app, en la web ve a <a href="historial.html">Mis carreras</a>, abre cada una y pulsa <b>Descargar carrera</b>; luego en la app usa <b>Importar un archivo GPX</b>.</p>
+
+  <p class="ios"><b>¿Tienes iPhone?</b> Por ahora no hay app para iPhone. Usa la <a href="correr.html">app web</a> con la pantalla encendida (la opción “Mantener pantalla encendida” en Ajustes).</p>
+</main>
+</body>
+</html>
