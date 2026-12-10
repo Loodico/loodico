@@ -254,6 +254,14 @@ async function loadUsage() {
   }).join("")}</tbody></table><p><b>Totals:</b> ${Object.entries(months).map(([m, c]) => `${m}: $${c.toFixed(2)}`).join(" · ")}</p>`;
 }
 
+$("selftestBtn").onclick = async () => {
+  $("selftestMsg").textContent = "Testing…";
+  try {
+    const r = await api("/api/parent/selftest");
+    $("selftestMsg").textContent = r.ok ? `✅ Claude works (${r.model} replied "${r.reply.trim()}")` : `❌ ${r.error}`;
+  } catch (e) { $("selftestMsg").textContent = `❌ ${e.message}`; }
+};
+
 // ---------- login ----------
 $("loginForm").onsubmit = async (e) => {
   e.preventDefault();
