@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tutor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="loginView" class="center">
+    <form id="loginForm" class="card login">
+      <h1>📚 Tutor</h1>
+      <p class="notice">🤖 This tutor is an AI (a computer program), not a person. Your parent can read your chats.<br>
+        Deze tutor is een AI (een computerprogramma), geen mens. Je ouder kan je chats lezen.</p>
+      <input id="passcode" type="password" autocomplete="current-password" placeholder="Passcode / Wachtwoord" required>
+      <button type="submit">Log in</button>
+      <div id="loginError" class="error"></div>
+    </form>
+  </section>
+
+  <!-- App -->
+  <section id="appView" class="app hidden">
+    <header class="topbar">
+      <h1 id="hello">Hi!</h1>
+      <span id="progress" class="progress"></span>
+      <label class="toggle" title="Read answers aloud"><input type="checkbox" id="autoSpeak"> <span id="speakLabel">🔊</span></label>
+      <button id="logoutBtn" class="ghost small">Log out</button>
+    </header>
+    <p class="notice" id="aiNotice"></p>
+    <div class="card today">
+      <div class="text" id="todayText"></div>
+      <button id="lessonBtn" class="hidden"></button>
+      <button id="chatModeBtn" class="ghost hidden"></button>
+    </div>
+    <main id="chat" class="chat" aria-live="polite"></main>
+    <form id="composer" class="composer">
+      <button type="button" id="micBtn" class="mic hidden" title="Speak">🎤</button>
+      <select id="micLang" class="hidden" style="width:auto" title="Mic language">
+        <option value="main"></option><option value="es">ES</option>
+      </select>
+      <textarea id="input" rows="1" maxlength="1000"></textarea>
+      <button type="submit" id="sendBtn">➤</button>
+    </form>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

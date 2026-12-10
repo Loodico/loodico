@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tutor · Parent</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="loginView" class="center">
+    <form id="loginForm" class="card login">
+      <h1>👪 Parent page</h1>
+      <input id="passcode" type="password" autocomplete="current-password" placeholder="Parent passcode" required>
+      <button type="submit">Log in</button>
+      <div id="loginError" class="error"></div>
+    </form>
+  </section>
+
+  <section id="appView" class="wrap hidden">
+    <header class="row">
+      <h1 style="flex:1;margin:0">👪 Parent page</h1>
+      <a href="index.html">Kid site</a>
+      <button id="logoutBtn" class="ghost small">Log out</button>
+    </header>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Kids</h2>
+        <button id="addKidBtn" class="small">+ Add kid</button>
+      </div>
+      <div id="kidChips" class="kidchips" style="margin-top:.8rem"></div>
+      <p id="noKids" class="muted hidden">No kids yet. Click "Add kid" to set up the first profile.</p>
+    </div>
+
+    <form id="kidForm" class="card hidden">
+      <h2 id="kidFormTitle" style="margin-top:0">Add kid</h2>
+      <div class="grid2">
+        <label>First name <input name="name" required maxlength="40"></label>
+        <label>Age <input name="age" type="number" min="6" max="18" value="13" required></label>
+        <label>Lesson language
+          <select name="language"><option value="en">English</option><option value="nl">Nederlands</option></select>
+        </label>
+        <label><span id="passLabel">Passcode (at least 6 characters)</span> <input name="passcode" type="text" autocomplete="off" minlength="6"></label>
+      </div>
+      <label style="margin-top:.8rem">Lesson days</label>
+      <div class="days" id="dayBoxes"></div>
+      <div class="row" style="margin-top:1rem">
+        <button type="submit">Save</button>
+        <button type="button" id="cancelKid" class="ghost">Cancel</button>
+        <span style="flex:1"></span>
+        <button type="button" id="deleteKid" class="danger small hidden">Delete kid and all their data</button>
+      </div>
+      <div id="kidFormError" class="error"></div>
+    </form>
+
+    <div id="kidPanel" class="card hidden">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="kidTitle" style="margin:0"></h2>
+        <button id="editKidBtn" class="ghost small">Edit settings</button>
+      </div>
+      <p id="kidStats" class="muted"></p>
+      <nav class="tabs">
+        <button data-tab="convos" class="active">Conversations</button>
+        <button data-tab="topics">Curriculum</button>
+        <button data-tab="lessons">Lessons</button>
+        <button data-tab="mistakes">Mistakes</button>
+      </nav>
+      <div id="tab-convos" class="tab convo"></div>
+      <div id="tab-topics" class="tab hidden"></div>
+      <div id="tab-lessons" class="tab hidden"></div>
+      <div id="tab-mistakes" class="tab hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Costs</h2>
+      <p class="muted">Estimated from token counts. Your Claude Console shows the exact bill.</p>
+      <div id="usage"></div>
+    </div>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="parent.js"></script>
+</body>
+</html>
