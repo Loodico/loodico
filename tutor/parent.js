@@ -244,7 +244,7 @@ async function loadMistakes() {
 async function loadUsage() {
   const rows = await api("/api/parent/usage");
   if (!rows.length) { $("usage").innerHTML = `<p class="muted">No usage yet.</p>`; return; }
-  const name = (id) => (id === 0 ? "Curriculum planning" : kids.find((k) => k.id === id)?.name || `Kid ${id}`);
+  const name = (id) => (id === 0 ? "Curriculum planning" : id === -1 ? "Stapje (Dutch)" : kids.find((k) => k.id === id)?.name || `Kid ${id}`);
   const months = {};
   $("usage").innerHTML = `<table><thead><tr><th>Month</th><th>Who</th><th>Model</th><th>Requests</th><th>Tokens in / out</th><th>Est. cost</th></tr></thead><tbody>${rows.map((r) => {
     const [pi, po] = PRICES[r.model] || [0, 0];
